@@ -1,0 +1,415 @@
+(function () {
+  window.JD = window.JD || {};
+  const { HANDS, HAND_LABELS, RESULTS, JankenJudge } = window.JD;
+
+  class BaseEnemyBehavior {
+    constructor(config) {
+      this.config = config;
+    }
+
+    onBattleStart(scene) {}
+
+    onSelectPhaseStart(scene, roundIndex) {}
+
+    allowTimeoutChoice() {
+      return false;
+    }
+
+    getDisabledHands() {
+      return [];
+    }
+
+    getDraggableHands() {
+      return [];
+    }
+
+    onHandDroppedOnTarget(scene, hand, targetKey) {
+      return false;
+    }
+
+    decideEnemyHand(playerHand, roundIndex, context) {
+      return HANDS.ROCK;
+    }
+
+    onBeforeJudgeDisplay(scene, playerHand, enemyHand, result, roundIndex, callback) {
+      callback(enemyHand, result);
+    }
+
+    getReactionDialogue(result, roundIndex, context) {
+      if (result === RESULTS.WIN) return 'ぐぬぬ…やりおる！';
+      if (result === RESULTS.LOSE) return 'ふっ、たわいないな！';
+      return 'あいこか…次で決める！';
+    }
+  }
+
+  // 1. シザーハンズ
+  class ScissorhandsBehavior extends BaseEnemyBehavior {
+    decideEnemyHand() {
+      return HANDS.SCISSORS;
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) return 'ハサミが…！だが俺はチョキしか出せん！';
+      if (result === RESULTS.LOSE) return 'チョキで切り刻んでやったぜ！';
+      return 'チョキ同士の斬り合いだな！';
+    }
+  }
+
+  // 2. 頑固おやじ
+  class StubbornOldManBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.lockedHand = null;
+      this.enemyLoseCount = 0;
+    }
+
+    decideEnemyHand(playerHand, roundIndex) {
+      if (roundIndex === 0) {
+        this.lockedHand =
+          playerHand === HANDS.NONE
+            ? HANDS.ROCK
+            : JankenJudge.getWinningHand(playerHand);
+        return this.lockedHand;
+      }
+      return this.lockedHand;
+    }
+
+    getReactionDialogue(result, roundIndex) {
+      if (roundIndex === 0 && result === RESULTS.LOSE) {
+        return 'はっはっは！わしの勝ちじゃ！\nこの手が最強に決まっておる！';
+      }
+      if (result === RESULTS.WIN) {
+        this.enemyLoseCount++;
+        if (this.enemyLoseCount === 1) return 'わしが負けるわけないだろう！';
+        if (this.enemyLoseCount === 2) return 'この手が一番いいに決まっている！';
+        return 'まだ負けておらんぞ！';
+      }
+      if (result === RESULTS.LOSE) {
+        return 'ほれ見たことか！わしの手は絶対じゃ！';
+      }
+      return 'ふん、引き分けか。だが手は変えんぞ！';
+    }
+  }
+
+  // 3. 忍者
+  class NinjaBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
+      this.sequence = [];
+      for (let i = 0; i < 5; i++) {
+        this.sequence.push(pool[Math.floor(Math.random() * pool.length)]);
+      }
+    }
+
+    onSelectPhaseStart(scene, roundIndex) {
+      if (roundIndex === 0) {
+        const textSeq = this.sequence.map((h) => HAND_LABELS[h]).join('…');
+        scene.showWhisper(`（ボソボソ… ${textSeq} …）`);
+      }
+    }
+
+    decideEnemyHand(playerHand, roundIndex) {
+      return this.sequence[roundIndex % this.sequence.length];
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) return 'なっ…！拙者の術が見破られたか！？';
+      if (result === RESULTS.LOSE) return 'ニンニン！忍法にかかったでござるな！';
+      return 'むむ、互角でござるな！';
+    }
+  }
+
+  // 4. ロボット
+  class RobotBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.preChosenHand = null;
+    }
+
+    allowTimeoutChoice() {
+      return true;
+    }
+
+    onSelectPhaseStart(scene, roundIndex) {
+      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
+      this.preChosenHand = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    getPreChosenHand() {
+      return this.preChosenHand;
+    }
+
+    decideEnemyHand(playerHand, roundIndex, context) {
+      if (context && context.isRobotPostChoice) {
+        return this.preChosenHand;
+      }
+      return playerHand === HANDS.NONE
+        ? HANDS.ROCK
+        : JankenJudge.getWinningHand(playerHand);
+    }
+
+    getReactionDialogue(result, roundIndex, context) {
+      if (result === RESULTS.WIN) {
+        return 'エラー！エラー！\n後ダシハ想定外デス…！';
+      }
+      if (result === RESULTS.LOSE) {
+        return '計算通リデス。アナタノ敗北デス。';
+      }
+      return '同値デシタ。再計算シマス。';
+    }
+  }
+
+  // 5. 鏡
+  class MirrorBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.mirrorBroken = false;
+    }
+
+    getDraggableHands() {
+      return [HANDS.ROCK];
+    }
+
+    onHandDroppedOnTarget(scene, hand, targetKey) {
+      if (hand === HANDS.ROCK && targetKey === 'enemy' && !this.mirrorBroken) {
+        this.mirrorBroken = true;
+        scene.triggerMirrorBreakWin();
+        return true;
+      }
+      return false;
+    }
+
+    decideEnemyHand(playerHand) {
+      if (this.mirrorBroken) return HANDS.NONE;
+      return playerHand;
+    }
+
+    getReactionDialogue(result) {
+      if (this.mirrorBroken) return 'パリンッ！！（鏡が粉々に砕け散った！）';
+      if (result === RESULTS.LOSE) return '……動かなければ何も映らない……';
+      return '……お前が出せば、私も同じ手を出す……';
+    }
+  }
+
+  // 6. 野球選手
+  class BaseballPlayerBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.leftCameraBroken = false;
+      this.rightCameraBroken = false;
+    }
+
+    onBattleStart(scene) {
+      scene.createBaseballCameras();
+    }
+
+    getDraggableHands() {
+      return [HANDS.ROCK, HANDS.PAPER];
+    }
+
+    onHandDroppedOnTarget(scene, hand, targetKey) {
+      if (hand !== HANDS.ROCK && hand !== HANDS.PAPER) return false;
+
+      if (targetKey === 'camera_left' && !this.leftCameraBroken) {
+        this.leftCameraBroken = true;
+        scene.breakBaseballCamera('left');
+        return true;
+      }
+      if (targetKey === 'camera_right' && !this.rightCameraBroken) {
+        this.rightCameraBroken = true;
+        scene.breakBaseballCamera('right');
+        return true;
+      }
+      return false;
+    }
+
+    decideEnemyHand(playerHand) {
+      // 通常時はプレイヤーに負ける手を出しても、ビデオ判定で覆す
+      if (playerHand === HANDS.NONE) return HANDS.ROCK;
+      return JankenJudge.getLosingHand(playerHand);
+    }
+
+    onBeforeJudgeDisplay(scene, playerHand, enemyHand, result, roundIndex, callback) {
+      if (result !== RESULTS.WIN) {
+        callback(enemyHand, result);
+        return;
+      }
+
+      const bothBroken = this.leftCameraBroken && this.rightCameraBroken;
+      scene.playVideoReviewSequence(
+        playerHand,
+        bothBroken,
+        (finalEnemyHand, finalResult) => {
+          callback(finalEnemyHand, finalResult);
+        }
+      );
+    }
+
+    getReactionDialogue(result) {
+      const bothBroken = this.leftCameraBroken && this.rightCameraBroken;
+      if (result === RESULTS.WIN && bothBroken) {
+        return 'なにぃ！？カメラが壊れて\nビデオ判定ができないだと！？';
+      }
+      if (result === RESULTS.LOSE) {
+        return 'ビデオ判定の結果、俺の勝ちだぜ！';
+      }
+      return 'いい勝負だな！だがカメラが見てるぜ！';
+    }
+  }
+
+  // 7. 限定じゃんけん
+  class RestrictedJankenBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.playerUsed = [];
+      this.baitHand = null;
+      this.betrayedInRound2 = false;
+    }
+
+    getDisabledHands() {
+      return this.playerUsed;
+    }
+
+    onSelectPhaseStart(scene, roundIndex) {
+      if (roundIndex === 1) {
+        const all = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
+        const remaining = all.filter((h) => !this.playerUsed.includes(h));
+        // 残っている2手のうち、片方に勝つ手がもう片方に含まれる側を宣言する
+        // 例: 残り[チョキ, パー] -> パーを宣言すれば、勝つ手はチョキ(残りにある)
+        const [h1, h2] = remaining;
+        if (JankenJudge.getWinningHand(h1) === h2) {
+          this.baitHand = h1;
+        } else {
+          this.baitHand = h2;
+        }
+        scene.showWhisper(
+          `「引き分けにしよう。俺は【${HAND_LABELS[this.baitHand]}】を出す」`
+        );
+      }
+    }
+
+    decideEnemyHand(playerHand, roundIndex) {
+      if (playerHand !== HANDS.NONE && !this.playerUsed.includes(playerHand)) {
+        this.playerUsed.push(playerHand);
+      }
+
+      if (roundIndex === 0) {
+        // 1回目は必ずプレイヤーが勝つ
+        return playerHand === HANDS.NONE
+          ? HANDS.ROCK
+          : JankenJudge.getLosingHand(playerHand);
+      }
+
+      if (roundIndex === 1) {
+        if (playerHand === this.baitHand) {
+          // 宣言に従うと裏切って勝ち、次も確定負け
+          this.betrayedInRound2 = true;
+          return JankenJudge.getWinningHand(playerHand);
+        }
+        if (playerHand === JankenJudge.getWinningHand(this.baitHand)) {
+          // 言われた手に勝つ手を出すとあいこになる
+          return playerHand;
+        }
+        return JankenJudge.getWinningHand(playerHand);
+      }
+
+      // 3回目
+      if (this.betrayedInRound2 || playerHand === HANDS.NONE) {
+        return playerHand === HANDS.NONE
+          ? HANDS.ROCK
+          : JankenJudge.getWinningHand(playerHand);
+      }
+      return JankenJudge.getLosingHand(playerHand);
+    }
+
+    getReactionDialogue(result, roundIndex) {
+      if (roundIndex === 0 && result === RESULTS.WIN) {
+        return 'くっ…1勝目はくれてやろう。';
+      }
+      if (roundIndex === 1) {
+        if (this.betrayedInRound2) {
+          return 'はっはっは！騙されたな！\nこれで次も俺の勝ちが確定だ！';
+        }
+        if (result === RESULTS.DRAW) {
+          return 'チッ…俺の裏切りを読まれたか！';
+        }
+      }
+      if (result === RESULTS.WIN) return 'まさか…俺の心理戦に勝つとは…！';
+      return 'ルールを制する者が勝つのだ！';
+    }
+  }
+
+  // 8. 自分の影
+  class OwnShadowBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.lastPlayerHand = null;
+    }
+
+    decideEnemyHand(playerHand, roundIndex) {
+      let enemyHand = HANDS.NONE;
+      if (roundIndex > 0) {
+        enemyHand = this.lastPlayerHand || HANDS.NONE;
+      }
+      this.lastPlayerHand = playerHand;
+      return enemyHand;
+    }
+
+    getReactionDialogue(result, roundIndex) {
+      if (roundIndex === 0) {
+        return '（影はまだ形をなしていない…次は真似をしてくるぞ）';
+      }
+      if (result === RESULTS.WIN) return '（影はさっきのお前の手を出した…）';
+      if (result === RESULTS.LOSE) return '（自分自身に負けるとはな…）';
+      return '（お前と同じ手を出した…）';
+    }
+  }
+
+  // 9. フランス人
+  class FrenchmanBehavior extends BaseEnemyBehavior {
+    decideEnemyHand(playerHand, roundIndex) {
+      // 1, 3, 5回目は井戸(ピュイ)を使用、2, 4回目はチョキorグー
+      if (roundIndex % 2 === 0) {
+        return HANDS.WELL;
+      }
+      return roundIndex === 1 ? HANDS.SCISSORS : HANDS.ROCK;
+    }
+
+    getReactionDialogue(result, roundIndex) {
+      if (roundIndex % 2 === 0 && result === RESULTS.WIN) {
+        return 'オララ！井戸にパーで蓋をされたノカ！？';
+      }
+      if (roundIndex % 2 === 0 && result === RESULTS.LOSE) {
+        return 'ウィ！井戸（ピュイ）に落ちてしまえ！';
+      }
+      if (result === RESULTS.WIN) return 'サクレブル！やるじゃないカ！';
+      return 'トレビア〜ン！フランスの風を感じるダロウ？';
+    }
+  }
+
+  window.JD.createEnemyBehavior = function (enemyConfig) {
+    switch (enemyConfig.id) {
+      case 'scissorhands':
+        return new ScissorhandsBehavior(enemyConfig);
+      case 'stubborn_old_man':
+        return new StubbornOldManBehavior(enemyConfig);
+      case 'ninja':
+        return new NinjaBehavior(enemyConfig);
+      case 'robot':
+        return new RobotBehavior(enemyConfig);
+      case 'mirror':
+        return new MirrorBehavior(enemyConfig);
+      case 'baseball_player':
+        return new BaseballPlayerBehavior(enemyConfig);
+      case 'restricted_janken':
+        return new RestrictedJankenBehavior(enemyConfig);
+      case 'own_shadow':
+        return new OwnShadowBehavior(enemyConfig);
+      case 'frenchman':
+        return new FrenchmanBehavior(enemyConfig);
+      default:
+        return new BaseEnemyBehavior(enemyConfig);
+    }
+  };
+})();
