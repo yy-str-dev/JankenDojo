@@ -7,9 +7,9 @@
       this.config = config;
     }
 
-    onBattleStart(scene) {}
+    onBattleStart(scene) { }
 
-    onSelectPhaseStart(scene, roundIndex) {}
+    onSelectPhaseStart(scene, roundIndex) { }
 
     allowTimeoutChoice() {
       return false;
@@ -105,7 +105,7 @@
     onSelectPhaseStart(scene, roundIndex) {
       if (roundIndex === 0) {
         const textSeq = this.sequence.map((h) => HAND_LABELS[h]).join('…');
-        scene.showWhisper(`（ボソボソ… ${textSeq} …）`);
+        scene.showWhisper(`（${textSeq} …）`);
       }
     }
 
