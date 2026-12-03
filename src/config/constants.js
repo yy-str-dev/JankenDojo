@@ -7,8 +7,7 @@
     BG_COLOR: '#ffffff',
     FONT_FAMILY: '"Hiragino Kaku Gothic ProN", "Meiryo", "Yu Gothic", sans-serif',
     SELECT_TIME_LIMIT_MS: 3200, // 「けん！」の後の入力猶予
-    ROBOT_WAIT_TIME_MS: 1600,   // ロボットが先に出すまでの待機時間
-    ROBOT_POST_TIME_MS: 2200    // ロボットが出した後のプレイヤー後出し猶予
+    ROBOT_POST_TIME_MS: 2000    // ロボット戦・勝負フェーズでの後出し猶予
   };
 
   window.JD.HANDS = {

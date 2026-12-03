@@ -270,9 +270,9 @@
         this.handButtons.setEnabled(true);
 
         if (this.enemyBehavior.allowTimeoutChoice()) {
-          // ロボット用：待機後にロボットが先に出す
-          this.startCountdownBar(CONFIG.ROBOT_WAIT_TIME_MS, () => {
-            this.triggerRobotPreReveal();
+          // ロボット用：手選択フェーズはいつも通り進行し、タイムアップで勝負フェーズへ
+          this.startCountdownBar(CONFIG.SELECT_TIME_LIMIT_MS, () => {
+            this.startRobotShowdownPostChoice();
           });
         } else {
           this.startCountdownBar(CONFIG.SELECT_TIME_LIMIT_MS, () => {
@@ -282,7 +282,7 @@
       });
     }
 
-    startCountdownBar(durationMs, onTimeout) {
+    startCountdownBar(durationMs, onTimeout, expectedPhase = PHASES.SELECT) {
       this.timerBarBg.setVisible(true);
       this.timerBarFill.setVisible(true);
       this.timerBarFill.scaleX = 1;
@@ -295,29 +295,78 @@
       });
 
       this.addTimer(durationMs, () => {
-        if (this.phase === PHASES.SELECT) {
+        if (this.phase === expectedPhase) {
           onTimeout();
         }
       });
     }
 
-    triggerRobotPreReveal() {
+    startRobotShowdownPostChoice() {
       if (this.phase !== PHASES.SELECT) return;
+      this.clearTimers();
+      this.phase = PHASES.SHOWDOWN;
       this.isRobotPostChoice = true;
+
+      // 掛け声・プロンプト・バーは消すが、手を選ぶUI（handButtons）は残す
+      this.chantJanText.setVisible(false);
+      this.chantKenText.setVisible(false);
+      this.promptText.setVisible(false);
+      this.timerBarBg.setVisible(false);
+      this.timerBarFill.setVisible(false);
+      this.whisperText.setVisible(false);
+
+      const cx = CONFIG.WIDTH / 2;
       const robotHand = this.enemyBehavior.getPreChosenHand();
 
+      this.enemyVisual.setVisible(false);
+      this.showdownContainer.removeAll(true);
+      this.showdownContainer.setVisible(true);
+
       sfx.pon();
-      this.promptText.setText('今だ！後出しで勝て！');
 
-      // 画面上にロボットが出した手を先見せする
-      if (this.robotPreviewHand) this.robotPreviewHand.destroy();
-      this.robotPreviewHand = VisualFactory.createHandVisual(this, robotHand, 58);
-      this.robotPreviewHand.setPosition(CONFIG.WIDTH / 2, 415);
-      this.robotPreviewHand.setDepth(24);
+      const enemyHandVis = VisualFactory.createHandVisual(this, robotHand, 86);
+      enemyHandVis.setPosition(cx, 250);
+      const ponText = this.add
+        .text(cx, 470, 'ポン！', {
+          fontSize: '58px',
+          fontStyle: 'bold',
+          color: '#111827',
+          fontFamily: CONFIG.FONT_FAMILY
+        })
+        .setOrigin(0.5)
+        .setAngle(-6);
 
-      this.startCountdownBar(CONFIG.ROBOT_POST_TIME_MS, () => {
-        this.handlePlayerChoice(HANDS.NONE);
+      this.showdownContainer.add([enemyHandVis, ponText]);
+      this.showdownEnemyHandObj = enemyHandVis;
+      this.showdownPonTextObj = ponText;
+
+      // 手を選ぶUIを有効のまま残し、一定時間入力がなければそのまま負け
+      this.handButtons.setVisible(true);
+      this.handButtons.setEnabled(true);
+
+      this.addTimer(CONFIG.ROBOT_POST_TIME_MS, () => {
+        if (this.phase === PHASES.SHOWDOWN && this.isRobotPostChoice) {
+          this.onRobotPostHandSelected(HANDS.NONE);
+        }
       });
+    }
+
+    onRobotPostHandSelected(playerHand) {
+      if (this.phase !== PHASES.SHOWDOWN || !this.isRobotPostChoice) return;
+      this.clearTimers();
+      this.isRobotPostChoice = false;
+      this.handButtons.setEnabled(false);
+      this.handButtons.setVisible(false);
+
+      const cx = CONFIG.WIDTH / 2;
+      const robotHand = this.enemyBehavior.getPreChosenHand();
+      const result = JankenJudge.judge(playerHand, robotHand);
+
+      const playerHandVis = VisualFactory.createHandVisual(this, playerHand, 86);
+      playerHandVis.setPosition(cx, 690);
+      this.showdownContainer.add(playerHandVis);
+
+      this.showShowdownOutcome(result);
     }
 
     showWhisper(text) {
@@ -328,6 +377,10 @@
     // 手決定 → 4. 勝負フェーズ
     // ------------------------------------------------------------------
     handlePlayerChoice(playerHand) {
+      if (this.phase === PHASES.SHOWDOWN && this.isRobotPostChoice) {
+        this.onRobotPostHandSelected(playerHand);
+        return;
+      }
       if (this.phase !== PHASES.SELECT) return;
       this.clearTimers();
       this.phase = PHASES.SHOWDOWN;
@@ -340,10 +393,6 @@
       this.timerBarBg.setVisible(false);
       this.timerBarFill.setVisible(false);
       this.whisperText.setVisible(false);
-      if (this.robotPreviewHand) {
-        this.robotPreviewHand.destroy();
-        this.robotPreviewHand = null;
-      }
 
       const context = { isRobotPostChoice: this.isRobotPostChoice };
       const enemyHand = this.enemyBehavior.decideEnemyHand(
