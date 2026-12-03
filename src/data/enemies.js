@@ -21,7 +21,7 @@
       winType: WIN_TYPES.WIN_STREAK,
       targetCount: 3,
       objectiveText: '3回連続で勝て！',
-      introDialogue: 'わしの拳は一度決めたら\n絶対に曲げんぞ！',
+      introDialogue: 'おぬしはわしに勝つことはできん！',
       hintText: '1回目に出した手をよく覚えておこう。',
       accentColor: 0xd97706
     },
@@ -32,7 +32,7 @@
       winType: WIN_TYPES.WIN_STREAK,
       targetCount: 3,
       objectiveText: '3回連続で勝て！',
-      introDialogue: '拙者の忍法、見切れるかな…？\n耳を澄ませておくでござる。',
+      introDialogue: '拙者の忍法、見切れるかな…？',
       hintText: '1回目の「じゃんけん」中のつぶやきに注目！',
       accentColor: 0x374151
     },
@@ -54,7 +54,7 @@
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 1,
       objectiveText: '1回勝て！',
-      introDialogue: '……私はお前自身。\nお前と同じ手しか映さない……',
+      introDialogue: '……私はお前を映す鏡なり...',
       hintText: '手を選ぶだけでなく、グーをドラッグして鏡にぶつけられるかも？',
       accentColor: 0x60a5fa
     },
@@ -65,7 +65,7 @@
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 1,
       objectiveText: '1回勝て！',
-      introDialogue: '俺の試合には最新鋭の\nビデオ判定がついてるんだぜ！',
+      introDialogue: 'じゃんけんの勝率は50-50',
       hintText: '左右の監視カメラをグーとパーでドラッグして壊そう！',
       accentColor: 0xef4444
     },
@@ -87,7 +87,7 @@
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 3,
       objectiveText: '3回勝て！',
-      introDialogue: '……お前の影はお前の動きを\nワンテンポ遅れて追いかける……',
+      introDialogue: '……。…… …… ……。',
       hintText: '前のラウンドで自分が出した手を覚えておこう。',
       accentColor: 0x1f2937
     },
@@ -98,7 +98,7 @@
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 3,
       objectiveText: '3回勝て！',
-      introDialogue: 'ボンジュール！フランスのじゃんけんには\n「井戸（ピュイ）」があるのサ！',
+      introDialogue: 'Bonjour ! Pour les trois premières fois,\n je tendrai la main vers le puits.',
       hintText: '井戸はグーとチョキを落とすが、パーには蓋をされる！',
       accentColor: 0x2563eb
     }

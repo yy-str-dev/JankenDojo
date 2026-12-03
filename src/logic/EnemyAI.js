@@ -186,9 +186,9 @@
     }
 
     getReactionDialogue(result) {
-      if (this.mirrorBroken) return 'パリンッ！！（鏡が粉々に砕け散った！）';
+      if (this.mirrorBroken) return 'パリンッ！！\n（鏡が粉々に砕け散った！）';
       if (result === RESULTS.LOSE) return '……動かなければ何も映らない……';
-      return '……お前が出せば、私も同じ手を出す……';
+      return '……鏡は現実を映す……';
     }
   }
 
@@ -302,6 +302,10 @@
       }
 
       if (roundIndex === 1) {
+        if (playerHand === HANDS.NONE) {
+          this.betrayedInRound2 = true;
+          return HANDS.ROCK;
+        }
         if (playerHand === this.baitHand) {
           // 宣言に従うと裏切って勝ち、次も確定負け
           this.betrayedInRound2 = true;
@@ -358,10 +362,10 @@
 
     getReactionDialogue(result, roundIndex) {
       if (roundIndex === 0) {
-        return '（影はまだ形をなしていない…次は真似をしてくるぞ）';
+        return '（影はまだ形をなしていないようだ…）';
       }
-      if (result === RESULTS.WIN) return '（影はさっきのお前の手を出した…）';
-      if (result === RESULTS.LOSE) return '（自分自身に負けるとはな…）';
+      if (result === RESULTS.WIN) return '（どこかで見たことのある手だ…）';
+      if (result === RESULTS.LOSE) return '（どこかで見たことのある手だ…）';
       return '（お前と同じ手を出した…）';
     }
   }
