@@ -115,7 +115,13 @@
     }
 
     onSelectPhaseStart(scene, roundIndex) {
-      if (roundIndex === 0) {
+      const lostLastRound =
+        roundIndex > 0 &&
+        scene &&
+        scene.roundResults &&
+        scene.roundResults[roundIndex - 1] === RESULTS.LOSE;
+
+      if (roundIndex === 0 || lostLastRound) {
         const textSeq = this.sequence.map((h) => HAND_LABELS[h]).join('…');
         scene.showWhisper(`（${textSeq} …）`);
       }
