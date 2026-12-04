@@ -23,6 +23,14 @@
         return RESULTS.DRAW;
       }
 
+      // グーチョキパー（小学生専用）：どの手にも勝つ
+      if (enemyHand === HANDS.GCP) {
+        return RESULTS.LOSE;
+      }
+      if (playerHand === HANDS.GCP) {
+        return RESULTS.WIN;
+      }
+
       // 井戸（ピュイ）の特殊判定：グーとチョキに勝ち、パーに負ける
       if (enemyHand === HANDS.WELL) {
         return playerHand === HANDS.PAPER ? RESULTS.WIN : RESULTS.LOSE;

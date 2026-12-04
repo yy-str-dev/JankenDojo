@@ -15,6 +15,7 @@
     SCISSORS: 'scissors',
     PAPER: 'paper',
     WELL: 'well',     // フランス人専用：井戸（ピュイ）
+    GCP: 'gcp',       // 小学生専用：グーチョキパー
     NONE: 'none'      // 時間切れ・鏡割れなど手が出せない状態
   };
 
@@ -23,6 +24,7 @@
     scissors: 'チョキ',
     paper: 'パー',
     well: '井戸',
+    gcp: 'グーチョキパー',
     none: 'なし'
   };
 

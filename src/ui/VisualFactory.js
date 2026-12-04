@@ -15,6 +15,7 @@
         [HANDS.SCISSORS]: 0xbfdbfe,
         [HANDS.PAPER]: 0xfecaca,
         [HANDS.WELL]: 0xcbd5e1,
+        [HANDS.GCP]: 0xfef08a,
         [HANDS.NONE]: 0xe5e7eb
       };
       const borderColors = {
@@ -22,6 +23,7 @@
         [HANDS.SCISSORS]: 0x2563eb,
         [HANDS.PAPER]: 0xdc2626,
         [HANDS.WELL]: 0x475569,
+        [HANDS.GCP]: 0x9333ea,
         [HANDS.NONE]: 0x9ca3af
       };
 
@@ -36,6 +38,7 @@
         [HANDS.SCISSORS]: '✌️',
         [HANDS.PAPER]: '✋',
         [HANDS.WELL]: '🕳️',
+        [HANDS.GCP]: '✊✌️✋',
         [HANDS.NONE]: '❓'
       };
       const labelMap = {
@@ -43,19 +46,27 @@
         [HANDS.SCISSORS]: 'チョキ',
         [HANDS.PAPER]: 'パー',
         [HANDS.WELL]: '井戸',
+        [HANDS.GCP]: 'グーチョキパー',
         [HANDS.NONE]: 'なし'
       };
 
+      const iconFontSize =
+        hand === HANDS.GCP ? Math.round(radius * 0.44) : Math.round(radius * 0.9);
+      const labelFontSize =
+        hand === HANDS.GCP
+          ? Math.max(11, Math.round(radius * 0.18))
+          : Math.max(14, Math.round(radius * 0.28));
+
       const icon = scene.add
         .text(0, -6, emojiMap[hand] || '❓', {
-          fontSize: `${Math.round(radius * 0.9)}px`,
+          fontSize: `${iconFontSize}px`,
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5);
 
       const label = scene.add
         .text(0, radius * 0.56, labelMap[hand] || '', {
-          fontSize: `${Math.max(14, Math.round(radius * 0.28))}px`,
+          fontSize: `${labelFontSize}px`,
           color: '#1f2937',
           fontStyle: 'bold',
           fontFamily: CONFIG.FONT_FAMILY
@@ -63,6 +74,10 @@
         .setOrigin(0.5);
 
       container.add([icon, label]);
+      container.iconText = icon;
+      container.labelText = label;
+      container.defaultEmoji = emojiMap[hand] || '❓';
+      container.defaultLabel = labelMap[hand] || '';
       container.setSize(radius * 2, radius * 2);
       return container;
     },
@@ -215,6 +230,109 @@
           container.add([face, flag]);
           break;
         }
+        case 'elementary_student': {
+          // 赤いランドセル＋青い服＋黄色い通学帽
+          g.fillStyle(0xef4444, 1);
+          g.fillRoundedRect(-52, 10, 104, 78, 12);
+          g.fillStyle(0x3b82f6, 1);
+          g.fillRoundedRect(-40, 8, 80, 84, 16);
+          g.fillStyle(0xfdba74, 1);
+          g.fillCircle(0, -34, 38);
+          // 黄色い帽子
+          g.fillStyle(0xfacc15, 1);
+          g.fillEllipse(0, -58, 82, 38);
+          g.fillRect(-42, -56, 84, 12);
+          container.add(g);
+          const face = scene.add.text(0, -28, '😄', { fontSize: '48px' }).setOrigin(0.5);
+          container.add(face);
+          break;
+        }
+        case 'returned_scissorhands': {
+          // 帰ってきたシザーハンズ：マント＋サングラス＋両手がパー
+          g.fillStyle(0x312e81, 1);
+          g.fillTriangle(-64, 95, 64, 95, 0, -55);
+          g.fillStyle(0x4b443c, 1);
+          g.fillCircle(0, -88, 24);
+          g.fillRoundedRect(-36, -60, 72, 95, 16);
+          container.add(g);
+          const glasses = scene.add.text(0, -88, '🕶️', { fontSize: '30px' }).setOrigin(0.5);
+          const p1 = scene.add.text(-54, -18, '✋', { fontSize: '46px' }).setOrigin(0.5).setAngle(-20);
+          const p2 = scene.add.text(54, -18, '✋', { fontSize: '46px' }).setOrigin(0.5).setAngle(20);
+          container.add([glasses, p1, p2]);
+          break;
+        }
+        case 'asari': {
+          // アサリさん（サザエさん風）：お団子3つ風髪型＋赤いカーディガン
+          g.fillStyle(0x1e293b, 1);
+          g.fillCircle(-36, -42, 22);
+          g.fillCircle(36, -42, 22);
+          g.fillCircle(0, -76, 24);
+          g.fillStyle(0xef4444, 1);
+          g.fillRoundedRect(-44, 6, 88, 86, 18);
+          g.fillStyle(0xfdba74, 1);
+          g.fillCircle(0, -34, 38);
+          container.add(g);
+          const face = scene.add.text(0, -32, '😊', { fontSize: '50px' }).setOrigin(0.5);
+          container.add(face);
+          break;
+        }
+        case 'sumo_wrestler': {
+          // 相撲取り：大きな体＋まわし＋ちょんまげ
+          g.fillStyle(0xfdba74, 1);
+          g.fillEllipse(0, 32, 136, 120);
+          g.fillCircle(0, -48, 42);
+          // まわし
+          g.fillStyle(0x1e3a8a, 1);
+          g.fillRect(-56, 48, 112, 32);
+          // ちょんまげ
+          g.fillStyle(0x111827, 1);
+          g.fillEllipse(0, -90, 26, 20);
+          g.fillEllipse(0, -74, 68, 22);
+          container.add(g);
+          const face = scene.add.text(0, -42, '😤', { fontSize: '52px' }).setOrigin(0.5);
+          container.add(face);
+          break;
+        }
+        case 'wizard': {
+          // 魔法使い：紫のローブ＋とんがり帽子＋白ひげ
+          g.fillStyle(0x6d28d9, 1);
+          g.fillRoundedRect(-48, 2, 96, 92, 18);
+          g.fillStyle(0xfdba74, 1);
+          g.fillCircle(0, -36, 36);
+          // とんがり帽子
+          g.fillStyle(0x4c1d95, 1);
+          g.fillTriangle(-44, -56, 44, -56, 0, -116);
+          g.fillEllipse(0, -56, 108, 20);
+          // 白ひげ
+          g.fillStyle(0xf8fafc, 1);
+          g.fillTriangle(-24, -14, 24, -14, 0, 28);
+          container.add(g);
+          const star = scene.add.text(58, -16, '🪄', { fontSize: '40px' }).setOrigin(0.5);
+          const face = scene.add.text(0, -38, '🧙', { fontSize: '42px' }).setOrigin(0.5);
+          container.add([star, face]);
+          break;
+        }
+        case 'naked_man': {
+          // 裸の男(ラスボス)：オーラ＋筋肉＋葉っぱ
+          g.fillStyle(0xfef08a, 0.45);
+          g.fillCircle(0, -10, 95);
+          g.fillStyle(0xfdba74, 1);
+          g.fillRoundedRect(-46, 0, 92, 94, 20);
+          g.fillCircle(0, -44, 40);
+          // 筋肉ライン
+          g.lineStyle(3, 0xd97706, 0.7);
+          g.lineBetween(-26, 22, -4, 30);
+          g.lineBetween(26, 22, 4, 30);
+          g.lineBetween(0, 28, 0, 62);
+          // 葉っぱ
+          g.fillStyle(0x16a34a, 1);
+          g.fillEllipse(0, 82, 34, 22);
+          container.add(g);
+          const crown = scene.add.text(0, -94, '👑', { fontSize: '34px' }).setOrigin(0.5);
+          const face = scene.add.text(0, -44, '😎', { fontSize: '52px' }).setOrigin(0.5);
+          container.add([crown, face]);
+          break;
+        }
         default: {
           g.fillStyle(0x9ca3af, 1);
           g.fillCircle(0, 0, 50);
@@ -224,6 +342,37 @@
 
       container.setSize(160, 210);
       container.setScale(scale);
+      return container;
+    },
+
+    /**
+     * 木の棒の先に手が書いてあるプラカードを生成（アサリさん用）
+     */
+    createPlacardVisual(scene, hand) {
+      const container = scene.add.container(0, 0);
+      const g = scene.add.graphics();
+      // 木の棒
+      g.fillStyle(0x92400e, 1);
+      g.fillRect(-5, 25, 10, 85);
+      // 板
+      g.fillStyle(0xfef3c7, 1);
+      g.fillRoundedRect(-42, -45, 84, 76, 10);
+      g.lineStyle(4, 0x78350f, 1);
+      g.strokeRoundedRect(-42, -45, 84, 76, 10);
+      container.add(g);
+
+      const emojiMap = {
+        [HANDS.ROCK]: '✊',
+        [HANDS.SCISSORS]: '✌️',
+        [HANDS.PAPER]: '✋'
+      };
+      const icon = scene.add
+        .text(0, -8, emojiMap[hand] || '❓', {
+          fontSize: '46px',
+          fontFamily: CONFIG.FONT_FAMILY
+        })
+        .setOrigin(0.5);
+      container.add(icon);
       return container;
     },
 

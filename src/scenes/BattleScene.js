@@ -63,6 +63,8 @@
 
       // 野球選手用カメラ等、敵固有オブジェクト初期化
       this.camerasMap = {};
+      this.asariPlacard = null;
+      this.isInitialGuuPhase = false;
       this.enemyBehavior.onBattleStart(this);
 
       // 掛け声・プロンプト・つぶやき
@@ -229,10 +231,23 @@
     // ------------------------------------------------------------------
     // 3. 手選択フェーズ
     // ------------------------------------------------------------------
+    getWinCount() {
+      return this.roundResults.filter((r) => r === RESULTS.WIN).length;
+    }
+
+    clearPlacard() {
+      if (this.asariPlacard) {
+        this.asariPlacard.destroy();
+        this.asariPlacard = null;
+      }
+    }
+
     startSelectPhase() {
       this.clearTimers();
+      this.clearPlacard();
       this.phase = PHASES.SELECT;
       this.isRobotPostChoice = false;
+      this.isInitialGuuPhase = false;
 
       this.enemyVisual.setVisible(true);
       this.enemyVisual.setAlpha(1);
@@ -240,6 +255,9 @@
       this.speechBubble.hide();
       this.whisperText.setVisible(false);
 
+      this.handButtons.resetPositions();
+      this.handButtons.setMysteryMode(false);
+      this.handButtons.setSilentDisabledHands([]);
       this.handButtons.setConfig(
         this.enemyBehavior.getDisabledHands(),
         this.enemyBehavior.getDraggableHands()
@@ -247,11 +265,26 @@
       this.handButtons.setVisible(true);
       this.handButtons.setEnabled(false);
 
-      this.chantJanText.setVisible(false);
-      this.chantKenText.setVisible(false);
+      this.chantJanText.setText('じゃん').setVisible(false);
+      this.chantKenText.setText('けん！').setVisible(false);
       this.promptText.setVisible(false);
       this.timerBarBg.setVisible(false);
       this.timerBarFill.setVisible(false);
+
+      if (this.enemyBehavior.hasPreChantFlow()) {
+        this.enemyBehavior.startPreChantFlow(this, () => {
+          if (this.phase === PHASES.SELECT) {
+            this.beginStandardJankenChant();
+          }
+        });
+      } else {
+        this.beginStandardJankenChant();
+      }
+    }
+
+    beginStandardJankenChant() {
+      this.chantJanText.setText('じゃん').setVisible(false);
+      this.chantKenText.setText('けん！').setVisible(false);
 
       // 「じゃん」
       this.addTimer(250, () => {
@@ -279,6 +312,95 @@
             this.handlePlayerChoice(HANDS.NONE);
           });
         }
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // 特殊フロー：小学生「最初はグー」
+    // ------------------------------------------------------------------
+    runElementaryInitialGuuFlow(onProceedToJanken) {
+      this.addTimer(200, () => {
+        if (this.phase !== PHASES.SELECT) return;
+        sfx.chant();
+        this.chantJanText.setText('最初は').setVisible(true);
+      });
+
+      this.addTimer(650, () => {
+        if (this.phase !== PHASES.SELECT) return;
+        sfx.chant();
+        this.chantKenText.setText('グー').setVisible(true);
+        this.isInitialGuuPhase = true;
+        // 「最初はグー」のタイミングはパーのみ反応し、他を押しても無反応
+        this.handButtons.setSilentDisabledHands([HANDS.ROCK, HANDS.SCISSORS]);
+        this.handButtons.setEnabled(true);
+      });
+
+      this.addTimer(2250, () => {
+        if (this.phase !== PHASES.SELECT) return;
+        this.isInitialGuuPhase = false;
+        this.handButtons.setEnabled(false);
+        this.handButtons.setSilentDisabledHands([]);
+        this.chantJanText.setVisible(false);
+        this.chantKenText.setVisible(false);
+        onProceedToJanken();
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // 特殊フロー：魔法使い（シャッフル＆「？」化）
+    // ------------------------------------------------------------------
+    runWizardMagicFlow(wins, onProceedToJanken) {
+      const sayAndDo = (msg, action) => {
+        this.speechBubble.show(msg, false);
+        this.addTimer(900, () => {
+          if (this.phase !== PHASES.SELECT) return;
+          this.speechBubble.hide();
+          action();
+        });
+      };
+
+      if (wins === 0) {
+        sayAndDo('まずは手始めに…ほれ！', () => {
+          this.handButtons.shufflePositions(() => {
+            this.addTimer(250, onProceedToJanken);
+          });
+        });
+      } else if (wins === 1) {
+        sayAndDo('これでどうじゃ？', () => {
+          this.handButtons.setMysteryMode(true);
+          this.addTimer(400, onProceedToJanken);
+        });
+      } else {
+        sayAndDo('こうなったら最終魔法じゃ！', () => {
+          this.handButtons.setMysteryMode(true);
+          this.addTimer(350, () => {
+            if (this.phase !== PHASES.SELECT) return;
+            this.handButtons.shufflePositions(() => {
+              this.addTimer(250, onProceedToJanken);
+            });
+          });
+        });
+      }
+    }
+
+    revealWizardMysteryHands(callback) {
+      sfx.click();
+      this.handButtons.setMysteryMode(false);
+      this.addTimer(650, callback);
+    }
+
+    // ------------------------------------------------------------------
+    // 特殊演出：アサリさん プラカード
+    // ------------------------------------------------------------------
+    showAsariPlacard(hand) {
+      this.clearPlacard();
+      this.asariPlacard = VisualFactory.createPlacardVisual(this, hand);
+      this.asariPlacard.setPosition(CONFIG.WIDTH / 2 + 130, 285).setDepth(16).setScale(0.5);
+      this.tweens.add({
+        targets: this.asariPlacard,
+        scale: 1,
+        duration: 200,
+        ease: 'Back.easeOut'
       });
     }
 
@@ -386,23 +508,33 @@
       this.phase = PHASES.SHOWDOWN;
 
       this.handButtons.setEnabled(false);
-      this.handButtons.setVisible(false);
-      this.chantJanText.setVisible(false);
-      this.chantKenText.setVisible(false);
-      this.promptText.setVisible(false);
-      this.timerBarBg.setVisible(false);
-      this.timerBarFill.setVisible(false);
-      this.whisperText.setVisible(false);
+      const wasInitialGuu = this.isInitialGuuPhase;
+      this.isInitialGuuPhase = false;
+      this.handButtons.setSilentDisabledHands([]);
 
-      const context = { isRobotPostChoice: this.isRobotPostChoice };
-      const enemyHand = this.enemyBehavior.decideEnemyHand(
-        playerHand,
-        this.roundIndex,
-        context
-      );
-      const result = JankenJudge.judge(playerHand, enemyHand);
+      this.enemyBehavior.onBeforePlayerChoiceCommit(this, playerHand, () => {
+        this.clearPlacard();
+        this.handButtons.setVisible(false);
+        this.chantJanText.setVisible(false);
+        this.chantKenText.setVisible(false);
+        this.promptText.setVisible(false);
+        this.timerBarBg.setVisible(false);
+        this.timerBarFill.setVisible(false);
+        this.whisperText.setVisible(false);
 
-      this.startShowdownPhase(playerHand, enemyHand, result);
+        const context = {
+          isRobotPostChoice: this.isRobotPostChoice,
+          isInitialGuuPhase: wasInitialGuu
+        };
+        const enemyHand = this.enemyBehavior.decideEnemyHand(
+          playerHand,
+          this.roundIndex,
+          context
+        );
+        const result = JankenJudge.judge(playerHand, enemyHand);
+
+        this.startShowdownPhase(playerHand, enemyHand, result);
+      });
     }
 
     startShowdownPhase(playerHand, enemyHand, result) {
@@ -430,6 +562,7 @@
       this.showdownContainer.add([enemyHandVis, ponText, playerHandVis]);
       this.showdownEnemyHandObj = enemyHandVis;
       this.showdownPonTextObj = ponText;
+      this.showdownPlayerHandObj = playerHandVis;
 
       this.enemyBehavior.onBeforeJudgeDisplay(
         this,
@@ -456,18 +589,28 @@
         label = '負け…';
         color = '#ef4444';
         sfx.lose();
+      } else if (finalResult === 'TORINAOSHI') {
+        label = '取り直し！';
+        color = '#2563eb';
+        sfx.draw();
       } else {
         sfx.draw();
       }
 
       if (this.showdownPonTextObj) {
-        this.showdownPonTextObj.setText(label).setColor(color).setAngle(0);
+        this.showdownPonTextObj
+          .setText(label)
+          .setColor(color)
+          .setFontSize('54px')
+          .setAlign('center')
+          .setAngle(0);
       } else {
         const resText = this.add
           .text(cx, 470, label, {
-            fontSize: '58px',
+            fontSize: '54px',
             fontStyle: 'bold',
             color,
+            align: 'center',
             fontFamily: CONFIG.FONT_FAMILY
           })
           .setOrigin(0.5);
@@ -505,6 +648,11 @@
       this.phase = PHASES.JUDGE;
       this.speechBubble.hide();
 
+      if (finalResult === 'TORINAOSHI') {
+        this.startSelectPhase();
+        return;
+      }
+
       this.roundResults.push(finalResult);
       this.roundIndicator.update(this.roundResults);
 
@@ -519,6 +667,147 @@
         this.roundIndex++;
         this.startSelectPhase();
       }
+    }
+
+    // ------------------------------------------------------------------
+    // 特殊ギミック：相撲取り（取り直し＆押し出し連打バトル）
+    // ------------------------------------------------------------------
+    playSumoTorinaoshiSequence(callback) {
+      this.addTimer(400, () => {
+        callback();
+      });
+    }
+
+    playSumoPushSequence(callback) {
+      const cx = CONFIG.WIDTH / 2;
+      // 「あいこ」とは表示せず、少しの間を作る
+      if (this.showdownPonTextObj) {
+        this.showdownPonTextObj.setText('…').setAngle(0);
+      }
+
+      let tapCount = 0;
+      let isPushBattle = false;
+      let finished = false;
+      const targetTaps = 12;
+
+      const tapZone = this.add
+        .zone(cx, CONFIG.HEIGHT / 2, CONFIG.WIDTH, CONFIG.HEIGHT)
+        .setInteractive()
+        .setDepth(50);
+      this.showdownContainer.add(tapZone);
+
+      const mashHint = this.add
+        .text(cx, 540, '', {
+          fontSize: '26px',
+          fontStyle: 'bold',
+          color: '#dc2626',
+          fontFamily: CONFIG.FONT_FAMILY
+        })
+        .setOrigin(0.5)
+        .setVisible(false);
+      this.showdownContainer.add(mashHint);
+
+      const pushOutPlayer = () => {
+        if (finished) return;
+        finished = true;
+        tapZone.destroy();
+        mashHint.setVisible(false);
+        this.tweens.add({
+          targets: this.showdownEnemyHandObj,
+          y: 590,
+          duration: 380,
+          ease: 'Power2'
+        });
+        this.tweens.add({
+          targets: this.showdownPlayerHandObj,
+          y: CONFIG.HEIGHT + 140,
+          duration: 420,
+          ease: 'Power2',
+          onComplete: () => {
+            callback(RESULTS.LOSE);
+          }
+        });
+      };
+
+      const pushOutEnemy = () => {
+        if (finished) return;
+        finished = true;
+        tapZone.destroy();
+        mashHint.setVisible(false);
+        this.tweens.add({
+          targets: this.showdownPlayerHandObj,
+          y: 340,
+          duration: 320,
+          ease: 'Power2'
+        });
+        this.tweens.add({
+          targets: this.showdownEnemyHandObj,
+          y: -150,
+          duration: 360,
+          ease: 'Power2',
+          onComplete: () => {
+            if (this.showdownPonTextObj) {
+              this.showdownPonTextObj
+                .setText('決まり手\n押し出し！')
+                .setFontSize('48px')
+                .setColor('#f59e0b')
+                .setAlign('center');
+            }
+            sfx.win();
+            this.addTimer(950, () => {
+              callback(RESULTS.WIN);
+            });
+          }
+        });
+      };
+
+      tapZone.on('pointerdown', () => {
+        if (finished) return;
+        tapCount++;
+        sfx.click();
+
+        if (!isPushBattle) {
+          if (this.showdownPlayerHandObj) {
+            this.showdownPlayerHandObj.y = Math.max(580, 690 - tapCount * 12);
+          }
+          if (tapCount >= 3) {
+            isPushBattle = true;
+            tapCount = 0;
+            if (this.showdownPonTextObj) {
+              this.showdownPonTextObj
+                .setText('敵を押し出せ！')
+                .setFontSize('44px')
+                .setColor('#dc2626');
+            }
+            mashHint.setText(`連打！ (0 / ${targetTaps})`).setVisible(true);
+
+            this.addTimer(2600, () => {
+              if (!finished) {
+                pushOutPlayer();
+              }
+            });
+          }
+        } else {
+          const progress = Math.min(1, tapCount / targetTaps);
+          mashHint.setText(`連打！ (${tapCount} / ${targetTaps})`);
+          if (this.showdownPlayerHandObj) {
+            this.showdownPlayerHandObj.y = 640 - progress * 220;
+          }
+          if (this.showdownEnemyHandObj) {
+            this.showdownEnemyHandObj.y = 250 - progress * 160;
+          }
+          if (tapCount >= targetTaps) {
+            pushOutEnemy();
+          }
+        }
+      });
+
+      // 最初の猶予（950ms以内に連打が始まらなければ押し出される）
+      this.addTimer(950, () => {
+        if (!isPushBattle && !finished) {
+          pushOutPlayer();
+        }
+      });
     }
 
     // ------------------------------------------------------------------

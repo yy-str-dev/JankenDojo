@@ -101,6 +101,72 @@
       introDialogue: 'Bonjour ! Pour les trois premières fois,\n je tendrai la main vers le puits.',
       hintText: '井戸はグーとチョキを落とすが、パーには蓋をされる！',
       accentColor: 0x2563eb
+    },
+    {
+      id: 'elementary_student',
+      name: '小学生',
+      totalRounds: 5,
+      winType: WIN_TYPES.WIN_COUNT,
+      targetCount: 1,
+      objectiveText: '1回勝て！',
+      introDialogue: 'ぼく、最強の「グーチョキパー」を\n編み出したんだ！絶対負けないよ！',
+      hintText: '「じゃんけん」の前の「最初はグー」に注目！\nそのタイミングでパーを出してみよう！',
+      accentColor: 0xf59e0b
+    },
+    {
+      id: 'returned_scissorhands',
+      name: '帰ってきたシザーハンズ',
+      totalRounds: 5,
+      winType: WIN_TYPES.WIN_STREAK,
+      targetCount: 3,
+      objectiveText: '3回連続で勝て！',
+      introDialogue: 'お前が何を出すかはお見通しだ。',
+      hintText: '両手がハサミではなくなっている…！\nよく見れば何を出してくるか分かるはず。',
+      accentColor: 0xec4899
+    },
+    {
+      id: 'asari',
+      name: 'アサリさん',
+      totalRounds: 5,
+      winType: WIN_TYPES.WIN_COUNT,
+      targetCount: 3,
+      objectiveText: '3回勝て！',
+      introDialogue: 'さあて、今日のじゃんけんは〜？\nこのプラカードに注目よ！',
+      hintText: 'プラカードの手に「負ける手」を出してくるぞ。\n見せている手と同じ手を出せば勝てる！',
+      accentColor: 0x10b981
+    },
+    {
+      id: 'sumo_wrestler',
+      name: '相撲取り',
+      totalRounds: 5,
+      winType: WIN_TYPES.WIN_COUNT,
+      targetCount: 1,
+      objectiveText: '1回勝て！',
+      introDialogue: 'どすこい！土俵の上では\n力と技がすべてでごわす！',
+      hintText: 'パーを出して相撲の立ち合いに持ち込め！\n押し出される前に画面を連打だ！',
+      accentColor: 0xb45309
+    },
+    {
+      id: 'wizard',
+      name: '魔法使い',
+      totalRounds: 5,
+      winType: WIN_TYPES.WIN_COUNT,
+      targetCount: 3,
+      objectiveText: '3回勝て！',
+      introDialogue: 'フォッフォッフォ…\nわしの幻惑魔法を見破れるかのう？',
+      hintText: 'シャッフルや「？」に惑わされるな！\n魔法使いの予告をよく見て勝つ手を選べ！',
+      accentColor: 0x7c3aed
+    },
+    {
+      id: 'naked_man',
+      name: '裸の男(ラスボス)',
+      totalRounds: 5,
+      winType: WIN_TYPES.WIN_COUNT,
+      targetCount: 3,
+      objectiveText: '3回勝て！',
+      introDialogue: 'ついにここまで来たか…！\n余計な小細工はなしだ！真っ向勝負！',
+      hintText: '特別なギミックは何もない！\n正々堂々じゃんけんで3回勝とう！',
+      accentColor: 0xf97316
     }
   ];
 })();

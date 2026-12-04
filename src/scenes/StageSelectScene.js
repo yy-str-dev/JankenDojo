@@ -41,12 +41,12 @@
         this.scene.restart();
       });
 
-      // 3列グリッド配置
+      // 3列グリッド配置（15体対応：5行）
       const cols = 3;
       const cellW = 164;
-      const cellH = 210;
+      const cellH = 148;
       const startX = cx - cellW;
-      const startY = 200;
+      const startY = 162;
 
       ENEMIES.forEach((enemy, index) => {
         const col = index % cols;
@@ -60,13 +60,14 @@
         const card = this.add.container(x, y);
 
         if (unlocked) {
-          const icon = VisualFactory.createEnemyVisual(this, enemy.id, 0.56);
-          icon.setPosition(0, -18);
+          const icon = VisualFactory.createEnemyVisual(this, enemy.id, 0.42);
+          icon.setPosition(0, -16);
           card.add(icon);
 
+          const fontSize = enemy.name.length > 7 ? '14px' : '18px';
           const nameText = this.add
-            .text(0, 66, enemy.name, {
-              fontSize: '20px',
+            .text(0, 44, enemy.name, {
+              fontSize,
               fontStyle: 'bold',
               color: '#111827',
               fontFamily: CONFIG.FONT_FAMILY
@@ -76,8 +77,8 @@
 
           if (cleared) {
             const badge = this.add
-              .text(46, -68, '★', {
-                fontSize: '28px',
+              .text(42, -52, '★', {
+                fontSize: '24px',
                 color: '#f59e0b',
                 fontStyle: 'bold'
               })
@@ -85,7 +86,7 @@
             card.add(badge);
           }
 
-          card.setSize(148, 175);
+          card.setSize(148, 134);
           card.setInteractive({ useHandCursor: true });
           card.on('pointerdown', () => card.setScale(0.95));
           card.on('pointerout', () => card.setScale(1));
@@ -97,8 +98,8 @@
         } else {
           // 未解放「？」
           const qText = this.add
-            .text(0, -18, '？', {
-              fontSize: '96px',
+            .text(0, -16, '？', {
+              fontSize: '70px',
               fontStyle: 'bold',
               color: '#9333ea',
               fontFamily: CONFIG.FONT_FAMILY
@@ -106,8 +107,8 @@
             .setOrigin(0.5);
 
           const unknownName = this.add
-            .text(0, 66, '？？？', {
-              fontSize: '20px',
+            .text(0, 44, '？？？', {
+              fontSize: '18px',
               fontStyle: 'bold',
               color: '#374151',
               fontFamily: CONFIG.FONT_FAMILY

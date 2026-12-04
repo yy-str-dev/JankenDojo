@@ -11,6 +11,18 @@
 
     onSelectPhaseStart(scene, roundIndex) { }
 
+    hasPreChantFlow() {
+      return false;
+    }
+
+    startPreChantFlow(scene, onProceed) {
+      onProceed();
+    }
+
+    onBeforePlayerChoiceCommit(scene, playerHand, callback) {
+      callback();
+    }
+
     allowTimeoutChoice() {
       return false;
     }
@@ -392,6 +404,165 @@
     }
   }
 
+  // 10. 小学生
+  class ElementaryStudentBehavior extends BaseEnemyBehavior {
+    hasPreChantFlow() {
+      return true;
+    }
+
+    startPreChantFlow(scene, onProceed) {
+      scene.runElementaryInitialGuuFlow(onProceed);
+    }
+
+    decideEnemyHand(playerHand, roundIndex, context) {
+      if (context && context.isInitialGuuPhase) {
+        return HANDS.ROCK;
+      }
+      return HANDS.GCP;
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) {
+        return 'えっ！？「最初はグー」で\nパーを出すなんてズルいよ〜！';
+      }
+      if (result === RESULTS.LOSE) {
+        return 'やったー！ぼくの「グーチョキパー」\n最強でしょ！';
+      }
+      return 'もう一回だ！';
+    }
+  }
+
+  // 11. 帰ってきたシザーハンズ
+  class ReturnedScissorhandsBehavior extends BaseEnemyBehavior {
+    decideEnemyHand() {
+      return HANDS.PAPER;
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) return 'ばかな…！このパーが見切られただと！？';
+      if (result === RESULTS.LOSE) return 'ふっ…お前の手はすべてお見通しだ！';
+      return 'なに！？パー同士だと…！？';
+    }
+  }
+
+  // 12. アサリさん
+  class AsariBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.placardHand = HANDS.ROCK;
+    }
+
+    onSelectPhaseStart(scene) {
+      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
+      this.placardHand = pool[Math.floor(Math.random() * pool.length)];
+      scene.showAsariPlacard(this.placardHand);
+    }
+
+    decideEnemyHand() {
+      return JankenJudge.getLosingHand(this.placardHand);
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) return 'あら〜！やられちゃったわ！';
+      if (result === RESULTS.LOSE) return 'うふふ！プラカードに引っかかったわね！';
+      return 'あらあら、おんなじ手になっちゃった！';
+    }
+  }
+
+  // 13. 相撲取り
+  class SumoWrestlerBehavior extends BaseEnemyBehavior {
+    decideEnemyHand(playerHand) {
+      if (playerHand === HANDS.NONE) return HANDS.NONE;
+      if (playerHand === HANDS.PAPER) return HANDS.PAPER;
+      return JankenJudge.getWinningHand(playerHand);
+    }
+
+    onBeforeJudgeDisplay(scene, playerHand, enemyHand, result, roundIndex, callback) {
+      if (playerHand === HANDS.NONE) {
+        scene.playSumoTorinaoshiSequence(() => {
+          callback(HANDS.NONE, 'TORINAOSHI');
+        });
+        return;
+      }
+      if (playerHand === HANDS.PAPER && enemyHand === HANDS.PAPER) {
+        scene.playSumoPushSequence((finalResult) => {
+          callback(HANDS.PAPER, finalResult);
+        });
+        return;
+      }
+      callback(enemyHand, result);
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) {
+        return 'ごっつぁんです…！見事な押し出しでごわす！';
+      }
+      if (result === RESULTS.LOSE) {
+        return 'どすこい！土俵の外へ出てしまったでごわすな！';
+      }
+      if (result === 'TORINAOSHI') {
+        return '待ったなし！気合いを入れ直して取り直しでごわす！';
+      }
+      return 'もう一番でごわす！';
+    }
+  }
+
+  // 14. 魔法使い
+  class WizardBehavior extends BaseEnemyBehavior {
+    constructor(config) {
+      super(config);
+      this.announcedHand = HANDS.ROCK;
+      this.currentWins = 0;
+    }
+
+    hasPreChantFlow() {
+      return true;
+    }
+
+    startPreChantFlow(scene, onProceed) {
+      this.currentWins = scene.getWinCount();
+      scene.runWizardMagicFlow(this.currentWins, onProceed);
+    }
+
+    onSelectPhaseStart(scene) {
+      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
+      this.announcedHand = pool[Math.floor(Math.random() * pool.length)];
+      scene.showWhisper(`「私は【${HAND_LABELS[this.announcedHand]}】を出すぞ」`);
+    }
+
+    onBeforePlayerChoiceCommit(scene, playerHand, callback) {
+      if (this.currentWins >= 1 && playerHand !== HANDS.NONE) {
+        scene.revealWizardMysteryHands(callback);
+        return;
+      }
+      callback();
+    }
+
+    decideEnemyHand() {
+      return this.announcedHand;
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) return 'ぬうっ…！わしの魔法が見破られたか！';
+      if (result === RESULTS.LOSE) return 'フォッフォッフォ！幻惑魔法にかかったのう！';
+      return 'ふむ、引き分けか。次はもっと難しい魔法じゃ！';
+    }
+  }
+
+  // 15. 裸の男(ラスボス)
+  class NakedManBehavior extends BaseEnemyBehavior {
+    decideEnemyHand() {
+      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    getReactionDialogue(result) {
+      if (result === RESULTS.WIN) return 'ぐおおっ！見事な一撃だ…！';
+      if (result === RESULTS.LOSE) return 'はっはっは！これが真っ向勝負の力だ！';
+      return 'いいぞ！魂がぶつかり合っているな！';
+    }
+  }
+
   window.JD.createEnemyBehavior = function (enemyConfig) {
     switch (enemyConfig.id) {
       case 'scissorhands':
@@ -412,6 +583,18 @@
         return new OwnShadowBehavior(enemyConfig);
       case 'frenchman':
         return new FrenchmanBehavior(enemyConfig);
+      case 'elementary_student':
+        return new ElementaryStudentBehavior(enemyConfig);
+      case 'returned_scissorhands':
+        return new ReturnedScissorhandsBehavior(enemyConfig);
+      case 'asari':
+        return new AsariBehavior(enemyConfig);
+      case 'sumo_wrestler':
+        return new SumoWrestlerBehavior(enemyConfig);
+      case 'wizard':
+        return new WizardBehavior(enemyConfig);
+      case 'naked_man':
+        return new NakedManBehavior(enemyConfig);
       default:
         return new BaseEnemyBehavior(enemyConfig);
     }

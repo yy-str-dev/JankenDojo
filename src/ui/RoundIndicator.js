@@ -12,9 +12,10 @@
       this.container = scene.add.container(CONFIG.WIDTH - 24, 24);
       this.container.setDepth(30);
 
+      const nameFontSize = enemyConfig.name.length > 8 ? '21px' : '28px';
       this.nameText = scene.add
         .text(0, 0, enemyConfig.name, {
-          fontSize: '28px',
+          fontSize: nameFontSize,
           fontStyle: 'bold',
           color: '#111827',
           fontFamily: CONFIG.FONT_FAMILY

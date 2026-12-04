@@ -13,7 +13,9 @@
       this.enabled = false;
       this.buttons = {};
       this.basePositions = {};
+      this.defaultPositions = {};
       this.disabledHands = [];
+      this.silentDisabledHands = [];
       this.draggableHands = [];
       this.dropTargets = []; // { key, object, radius }
 
@@ -25,6 +27,7 @@
       hands.forEach((hand, idx) => {
         const x = startX + idx * gap;
         this.basePositions[hand] = { x, y };
+        this.defaultPositions[hand] = { x, y };
 
         const btn = VisualFactory.createHandVisual(scene, hand, 56);
         btn.setPosition(x, y);
@@ -89,7 +92,7 @@
         });
 
         btn.on('pointerup', () => {
-          if (!this.enabled || this.isHandDisabled(hand)) return;
+          if (!this.enabled || this.isHandDisabled(hand) || this.isHandSilentDisabled(hand)) return;
           // ドラッグ移動が小さければ通常のタップ選択とみなす
           if ((btn.movedDistance || 0) < 25) {
             this.onSelectHand(hand);
@@ -114,6 +117,70 @@
       Object.entries(this.buttons).forEach(([hand, btn]) => {
         const disabled = this.isHandDisabled(hand);
         btn.setAlpha(disabled ? 0.25 : 1);
+      });
+    }
+
+    setSilentDisabledHands(hands = []) {
+      this.silentDisabledHands = hands;
+    }
+
+    isHandSilentDisabled(hand) {
+      return this.silentDisabledHands.includes(hand);
+    }
+
+    resetPositions() {
+      Object.entries(this.buttons).forEach(([hand, btn]) => {
+        const def = this.defaultPositions[hand];
+        this.basePositions[hand] = { x: def.x, y: def.y };
+        btn.setPosition(def.x, def.y);
+      });
+    }
+
+    setMysteryMode(isMystery) {
+      Object.values(this.buttons).forEach((btn) => {
+        if (!btn.iconText || !btn.labelText) return;
+        if (isMystery) {
+          btn.iconText.setText('❓');
+          btn.labelText.setText('？？？');
+        } else {
+          btn.iconText.setText(btn.defaultEmoji);
+          btn.labelText.setText(btn.defaultLabel);
+        }
+      });
+    }
+
+    shufflePositions(onComplete) {
+      const hands = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
+      const slots = hands.map((h) => ({ ...this.defaultPositions[h] }));
+      // 必ず元の位置と異なる並びになるようシャッフル
+      for (let i = slots.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [slots[i], slots[j]] = [slots[j], slots[i]];
+      }
+      if (
+        slots[0].x === this.defaultPositions[hands[0]].x &&
+        slots[1].x === this.defaultPositions[hands[1]].x
+      ) {
+        [slots[0], slots[1]] = [slots[1], slots[0]];
+      }
+
+      let completed = 0;
+      hands.forEach((hand, idx) => {
+        const target = slots[idx];
+        this.basePositions[hand] = { x: target.x, y: target.y };
+        this.scene.tweens.add({
+          targets: this.buttons[hand],
+          x: target.x,
+          y: target.y,
+          duration: 420,
+          ease: 'Sine.easeInOut',
+          onComplete: () => {
+            completed++;
+            if (completed === hands.length && onComplete) {
+              onComplete();
+            }
+          }
+        });
       });
     }
 
