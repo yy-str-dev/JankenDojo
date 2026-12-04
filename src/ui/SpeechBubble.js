@@ -63,7 +63,7 @@
       this.text.setText(message);
       this.hintNext.setVisible(showArrow);
       this.container.setVisible(true);
-      this.container.setDepth(20);
+      this.container.setDepth(55);
     }
 
     hide() {

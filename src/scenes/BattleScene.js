@@ -861,8 +861,8 @@
     playVideoReviewSequence(playerHand, bothBroken, callback) {
       const cx = CONFIG.WIDTH / 2;
 
-      this.addTimer(450, () => {
-        this.speechBubble.show('ちょっと待った！\nビデオ判定を要求します', false);
+      this.addTimer(1000, () => {
+        this.speechBubble.show('ちょっと待った！\nビデオ判定を要求します！', false);
 
         this.addTimer(1300, () => {
           this.speechBubble.hide();
