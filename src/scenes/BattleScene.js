@@ -404,7 +404,7 @@
       });
     }
 
-    startCountdownBar(durationMs, onTimeout, expectedPhase = PHASES.SELECT) {
+    startCountdownBar(durationMs, onTimeout, expectedPhase = PHASES.SELECT, coyoteTime = JD.CONFIG.COYOTE_TIME_MS) {
       this.timerBarBg.setVisible(true);
       this.timerBarFill.setVisible(true);
       this.timerBarFill.scaleX = 1;
@@ -416,7 +416,7 @@
         ease: 'Linear'
       });
 
-      this.addTimer(durationMs, () => {
+      this.addTimer(durationMs + coyoteTime, () => {
         if (this.phase === expectedPhase) {
           onTimeout();
         }
