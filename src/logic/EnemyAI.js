@@ -212,6 +212,8 @@
 
   // 6. 野球選手
   class BaseballPlayerBehavior extends BaseEnemyBehavior {
+    _playerHand;
+
     constructor(config) {
       super(config);
       this.leftCameraBroken = false;
@@ -243,6 +245,8 @@
     }
 
     decideEnemyHand(playerHand) {
+      this._playerHand = playerHand;
+
       // 通常時はプレイヤーに負ける手を出しても、ビデオ判定で覆す
       if (playerHand === HANDS.NONE) return HANDS.ROCK;
       return JankenJudge.getLosingHand(playerHand);
@@ -266,6 +270,11 @@
 
     getReactionDialogue(result) {
       const bothBroken = this.leftCameraBroken && this.rightCameraBroken;
+
+      if (this._playerHand == HANDS.NONE) {
+        return '振りかぶって投げないのはボークだぜ！';
+      }
+
       if (result === RESULTS.WIN && bothBroken) {
         return 'なにぃ！？カメラが壊れて\nビデオ判定ができないだと！？';
       }
