@@ -303,8 +303,12 @@
       return this.playerUsed;
     }
 
-    onSelectPhaseStart(scene, roundIndex) {
-      if (roundIndex === 1) {
+    hasPreChantFlow() {
+      return true;
+    }
+
+    startPreChantFlow(scene, onProceed) {
+      if (scene.roundIndex === 1) {
         const all = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
         const remaining = all.filter((h) => !this.playerUsed.includes(h));
         // 残っている2手のうち、片方に勝つ手がもう片方に含まれる側を宣言する
@@ -315,10 +319,13 @@
         } else {
           this.baitHand = h2;
         }
-        scene.showWhisper(
-          `「引き分けにしよう。俺は【${HAND_LABELS[this.baitHand]}】を出す」`
+        scene.showPreChantSpeech(
+          `引き分けにしよう。\n俺は【${HAND_LABELS[this.baitHand]}】を出す`,
+          onProceed
         );
+        return;
       }
+      onProceed();
     }
 
     decideEnemyHand(playerHand, roundIndex) {

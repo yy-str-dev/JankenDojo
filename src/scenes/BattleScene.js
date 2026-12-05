@@ -248,6 +248,7 @@
       this.phase = PHASES.SELECT;
       this.isRobotPostChoice = false;
       this.isInitialGuuPhase = false;
+      this.preChantTapCallback = null;
 
       this.enemyVisual.setVisible(true);
       this.enemyVisual.setAlpha(1);
@@ -387,6 +388,15 @@
       sfx.click();
       this.handButtons.setMysteryMode(false);
       this.addTimer(650, callback);
+    }
+
+    showPreChantSpeech(message, onProceed) {
+      this.speechBubble.show(message, true);
+      this.preChantTapCallback = () => {
+        this.preChantTapCallback = null;
+        this.speechBubble.hide();
+        onProceed();
+      };
     }
 
     // ------------------------------------------------------------------
@@ -924,6 +934,9 @@
       } else if (this.phase === PHASES.REACTION) {
         sfx.click();
         this.runJudgePhase(this.lastRoundResult);
+      } else if (this.phase === PHASES.SELECT && this.preChantTapCallback) {
+        sfx.click();
+        this.preChantTapCallback();
       }
     }
 
