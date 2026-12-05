@@ -658,7 +658,9 @@
 
       const evaluation = WinCondition.evaluate(this.enemyConfig, this.roundResults);
 
-      if (evaluation.status === 'WIN') {
+      if (this.enemyBehavior.shouldForceLose()) {
+        this.showResultOverlay(false);
+      } else if (evaluation.status === 'WIN') {
         saveManager.markCleared(this.enemyConfig.id, this.enemyIndex);
         this.showResultOverlay(true);
       } else if (evaluation.status === 'LOSE') {

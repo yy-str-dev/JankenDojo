@@ -47,6 +47,10 @@
       callback(enemyHand, result);
     }
 
+    shouldForceLose() {
+      return false;
+    }
+
     getReactionDialogue(result, roundIndex, context) {
       if (result === RESULTS.WIN) return 'ぐぬぬ…やりおる！';
       if (result === RESULTS.LOSE) return 'ふっ、たわいないな！';
@@ -289,6 +293,7 @@
   class RestrictedJankenBehavior extends BaseEnemyBehavior {
     constructor(config) {
       super(config);
+      this._playerHand = null;
       this.playerUsed = [];
       this.baitHand = null;
       this.betrayedInRound2 = false;
@@ -317,6 +322,8 @@
     }
 
     decideEnemyHand(playerHand, roundIndex) {
+      this._playerHand = playerHand;
+
       if (playerHand !== HANDS.NONE && !this.playerUsed.includes(playerHand)) {
         this.playerUsed.push(playerHand);
       }
@@ -354,7 +361,14 @@
       return JankenJudge.getLosingHand(playerHand);
     }
 
+    shouldForceLose() {
+      return this._playerHand === HANDS.NONE;
+    }
+
     getReactionDialogue(result, roundIndex) {
+      if (this._playerHand === HANDS.NONE) {
+        return 'おいおい...反則は即刻負けだぜ！';
+      }
       if (roundIndex === 0 && result === RESULTS.WIN) {
         return 'くっ…1勝目はくれてやろう。';
       }
