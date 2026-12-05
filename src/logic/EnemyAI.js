@@ -420,23 +420,42 @@
 
   // 9. フランス人
   class FrenchmanBehavior extends BaseEnemyBehavior {
-    decideEnemyHand(playerHand, roundIndex) {
-      // 1, 3, 5回目は井戸(ピュイ)を使用、2, 4回目はチョキorグー
-      if (roundIndex % 2 === 0) {
+    _playerHand;
+    _enemyHand;
+
+    constructor(config) {
+      super(config);
+      this._playerHand = null;
+      this._enemyHand = null;
+    }
+
+    decideEnemyHand(playerHand, roundIndex, context) {
+      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER, HANDS.WELL];
+
+      if (context.roundResults.filter(r => r === RESULTS.WIN).length === 2) {
         return HANDS.WELL;
       }
-      return roundIndex === 1 ? HANDS.SCISSORS : HANDS.ROCK;
+
+      return pool[Math.floor(Math.random() * pool.length)];
     }
 
     getReactionDialogue(result, roundIndex) {
-      if (roundIndex % 2 === 0 && result === RESULTS.WIN) {
-        return 'オララ！井戸にパーで蓋をされたノカ！？';
+      if (this._enemyHand === HANDS.WELL) {
+        if (result === RESULTS.WIN) {
+          return "Quoi ?! Couvert par du papier ?! C'est pas juste...";
+        } else if (result === RESULTS.LOSE) {
+          return "Hop ! Dans le puits ! C'est gagné !";
+        }
       }
-      if (roundIndex % 2 === 0 && result === RESULTS.LOSE) {
-        return 'ウィ！井戸（ピュイ）に落ちてしまえ！';
+      else {
+        if (result === RESULTS.WIN) {
+          return "Zut... Ce n'était qu'un échauffement.";
+        } else if (result === RESULTS.LOSE) {
+          return "Magnifique ! Bien sûr, j'ai gagné !";
+        }
       }
-      if (result === RESULTS.WIN) return 'サクレブル！やるじゃないカ！';
-      return 'トレビア〜ン！フランスの風を感じるダロウ？';
+
+      return "Égalité ! On recommence, mon ami.";
     }
   }
 

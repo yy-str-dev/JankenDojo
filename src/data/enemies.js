@@ -98,7 +98,7 @@
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 3,
       objectiveText: '3回勝て！',
-      introDialogue: 'Bonjour ! Pour les trois premières fois,\n je tendrai la main vers le puits.',
+      introDialogue: "J'utilise aussi des puits.",
       hintText: '井戸はグーとチョキを落とすが、パーには蓋をされる！',
       accentColor: 0x2563eb
     },

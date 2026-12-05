@@ -534,7 +534,8 @@
 
         const context = {
           isRobotPostChoice: this.isRobotPostChoice,
-          isInitialGuuPhase: wasInitialGuu
+          isInitialGuuPhase: wasInitialGuu,
+          roundResults: this.roundResults
         };
         const enemyHand = this.enemyBehavior.decideEnemyHand(
           playerHand,
