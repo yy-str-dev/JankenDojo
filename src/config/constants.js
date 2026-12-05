@@ -8,7 +8,8 @@
     FONT_FAMILY: '"Hiragino Kaku Gothic ProN", "Meiryo", "Yu Gothic", sans-serif',
     SELECT_TIME_LIMIT_MS: 3200, // 「けん！」の後の入力猶予
     ROBOT_POST_TIME_MS: 2000,    // ロボット戦・勝負フェーズでの後出し猶予
-    COYOTE_TIME_MS: 500 // バーが終わってからの遊び時間
+    COYOTE_TIME_MS: 500, // バーが終わってからの遊び時間
+    PON_WAIT_TIME_MS: 1000
   };
 
   window.JD.HANDS = {

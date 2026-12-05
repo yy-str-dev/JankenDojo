@@ -575,16 +575,18 @@
       this.showdownPonTextObj = ponText;
       this.showdownPlayerHandObj = playerHandVis;
 
-      this.enemyBehavior.onBeforeJudgeDisplay(
-        this,
-        playerHand,
-        enemyHand,
-        result,
-        this.roundIndex,
-        (finalEnemyHand, finalResult) => {
-          this.showShowdownOutcome(finalResult);
-        }
-      );
+      this.addTimer(CONFIG.PON_WAIT_TIME_MS, () => {
+        this.enemyBehavior.onBeforeJudgeDisplay(
+          this,
+          playerHand,
+          enemyHand,
+          result,
+          this.roundIndex,
+          (finalEnemyHand, finalResult) => {
+            this.showShowdownOutcome(finalResult);
+          }
+        );
+      });
     }
 
     showShowdownOutcome(finalResult) {
