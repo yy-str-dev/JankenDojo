@@ -976,6 +976,7 @@
 
       this.addTimer(1000, () => {
         this.speechBubble.show('ちょっと待った！\nビデオ判定を要求します！', true);
+        this.showdownPonTextObj.setScale(0);
 
         this.showdownTapCallback = () => {
           this.showdownTapCallback = null;
@@ -1006,25 +1007,27 @@
             const riggedHand = JankenJudge.getWinningHand(playerHand);
             const oldEnemyHand = this.showdownEnemyHandObj;
             if (oldEnemyHand) {
-              this.tweens.add({
-                targets: oldEnemyHand,
-                alpha: 0,
-                duration: 900,
-                ease: 'Sine.easeOut',
-                onComplete: () => oldEnemyHand.destroy()
-              });
+              oldEnemyHand.destroy();
             }
 
             const newEnemyHand = VisualFactory.createHandVisual(this, riggedHand, 86);
-            newEnemyHand.setPosition(cx, 250).setAlpha(0);
+            newEnemyHand.setPosition(cx, 250).setScale(0);
             this.showdownContainer.add(newEnemyHand);
             this.showdownEnemyHandObj = newEnemyHand;
 
+            this.showdownPlayerHandObj.setScale(0);
+            this.tweens.add({
+              targets: this.showdownPlayerHandObj,
+              scale: 1,
+              duration: 1500,
+              ease: 'Back.easeOut'
+            });
+
             this.tweens.add({
               targets: newEnemyHand,
-              alpha: 1,
+              scale: 1,
               duration: 1500,
-              ease: 'Sine.easeInOut',
+              ease: 'Back.easeOut',
               onComplete: () => {
                 this.addTimer(250, () => {
                   callback(riggedHand, RESULTS.LOSE);
