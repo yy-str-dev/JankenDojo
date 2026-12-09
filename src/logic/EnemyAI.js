@@ -222,27 +222,37 @@
       super(config);
       this.leftCameraBroken = false;
       this.rightCameraBroken = false;
+      this.usedCameraHands = [];
     }
 
     onBattleStart(scene) {
       scene.createBaseballCameras();
     }
 
+    getDisabledHands() {
+      return [...this.usedCameraHands];
+    }
+
     getDraggableHands() {
-      return [HANDS.ROCK, HANDS.PAPER];
+      return [HANDS.ROCK, HANDS.PAPER].filter((hand) => !this.usedCameraHands.includes(hand));
     }
 
     onHandDroppedOnTarget(scene, hand, targetKey) {
       if (hand !== HANDS.ROCK && hand !== HANDS.PAPER) return false;
+      if (this.usedCameraHands.includes(hand)) return false;
 
       if (targetKey === 'camera_left' && !this.leftCameraBroken) {
         this.leftCameraBroken = true;
+        this.usedCameraHands.push(hand);
         scene.breakBaseballCamera('left');
+        scene.handButtons.setConfig(this.getDisabledHands(), this.getDraggableHands());
         return true;
       }
       if (targetKey === 'camera_right' && !this.rightCameraBroken) {
         this.rightCameraBroken = true;
+        this.usedCameraHands.push(hand);
         scene.breakBaseballCamera('right');
+        scene.handButtons.setConfig(this.getDisabledHands(), this.getDraggableHands());
         return true;
       }
       return false;

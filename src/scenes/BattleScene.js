@@ -288,6 +288,7 @@
       this.isRobotPostChoice = false;
       this.isInitialGuuPhase = false;
       this.preChantTapCallback = null;
+      this.showdownTapCallback = null;
 
       this.enemyVisual.setEnemyState('normal');
       this.enemyVisual.setVisible(true);
@@ -974,9 +975,10 @@
       const cx = CONFIG.WIDTH / 2;
 
       this.addTimer(1000, () => {
-        this.speechBubble.show('ちょっと待った！\nビデオ判定を要求します！', false);
+        this.speechBubble.show('ちょっと待った！\nビデオ判定を要求します！', true);
 
-        this.addTimer(1300, () => {
+        this.showdownTapCallback = () => {
+          this.showdownTapCallback = null;
           this.speechBubble.hide();
 
           const recLabel = this.add
@@ -1000,22 +1002,37 @@
               callback(JankenJudge.getLosingHand(playerHand), RESULTS.WIN);
             });
           } else {
-            // 敵の手が勝ち手にすり替わる
+            // 敵の手がスロー再生のようにフェードインして勝ち手にすり替わる
             const riggedHand = JankenJudge.getWinningHand(playerHand);
-            if (this.showdownEnemyHandObj) {
-              this.showdownEnemyHandObj.destroy();
+            const oldEnemyHand = this.showdownEnemyHandObj;
+            if (oldEnemyHand) {
+              this.tweens.add({
+                targets: oldEnemyHand,
+                alpha: 0,
+                duration: 900,
+                ease: 'Sine.easeOut',
+                onComplete: () => oldEnemyHand.destroy()
+              });
             }
+
             const newEnemyHand = VisualFactory.createHandVisual(this, riggedHand, 86);
-            newEnemyHand.setPosition(cx, 250);
+            newEnemyHand.setPosition(cx, 250).setAlpha(0);
             this.showdownContainer.add(newEnemyHand);
             this.showdownEnemyHandObj = newEnemyHand;
-            sfx.lose();
 
-            this.addTimer(700, () => {
-              callback(riggedHand, RESULTS.LOSE);
+            this.tweens.add({
+              targets: newEnemyHand,
+              alpha: 1,
+              duration: 1500,
+              ease: 'Sine.easeInOut',
+              onComplete: () => {
+                this.addTimer(250, () => {
+                  callback(riggedHand, RESULTS.LOSE);
+                });
+              }
             });
           }
-        });
+        };
       });
     }
 
@@ -1037,6 +1054,9 @@
       } else if (this.phase === PHASES.SELECT && this.preChantTapCallback) {
         sfx.click();
         this.preChantTapCallback();
+      } else if (this.phase === PHASES.SHOWDOWN && this.showdownTapCallback) {
+        sfx.click();
+        this.showdownTapCallback();
       }
     }
 
