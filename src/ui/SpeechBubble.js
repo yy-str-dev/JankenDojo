@@ -28,12 +28,24 @@
         .setOrigin(0.5);
 
       this.hintNext = scene.add
-        .text(width / 2 - 22, height / 2 - 20, '▼', {
-          fontSize: '18px',
-          color: '#6b7280',
+        .text(width / 2 - 26, height / 2 - 22, '▼', {
+          fontSize: '20px',
+          fontStyle: 'bold',
+          color: '#f59e0b',
+          stroke: '#1e293b',
+          strokeThickness: 3,
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5);
+
+      scene.tweens.add({
+        targets: this.hintNext,
+        y: height / 2 - 16,
+        duration: 450,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut'
+      });
 
       this.container.add([this.bg, this.text, this.hintNext]);
       this.container.setVisible(false);
@@ -45,16 +57,24 @@
       const g = this.bg;
       g.clear();
 
-      // 白背景＋黒枠
+      // ドロップシャドウ
+      g.fillStyle(0x0f172a, 0.2);
+      g.fillRoundedRect(-w / 2 + 4, -h / 2 + 8, w, h, 26);
+
+      // 白背景＋太い黒枠
       g.fillStyle(0xffffff, 1);
       g.fillRoundedRect(-w / 2, -h / 2, w, h, 26);
-      g.lineStyle(6, 0x111827, 1);
+      g.lineStyle(5, 0x1e293b, 1);
       g.strokeRoundedRect(-w / 2, -h / 2, w, h, 26);
+
+      // 内側のポップなアクセント枠
+      g.lineStyle(3, 0xfef3c7, 1);
+      g.strokeRoundedRect(-w / 2 + 6, -h / 2 + 6, w - 12, h - 12, 20);
 
       // 上向きの吹き出ししっぽ
       g.fillStyle(0xffffff, 1);
-      g.fillTriangle(-85, -h / 2 + 2, -55, -h / 2 + 2, -75, -h / 2 - 28);
-      g.lineStyle(6, 0x111827, 1);
+      g.fillTriangle(-85, -h / 2 + 3, -55, -h / 2 + 3, -75, -h / 2 - 28);
+      g.lineStyle(5, 0x1e293b, 1);
       g.lineBetween(-85, -h / 2, -75, -h / 2 - 28);
       g.lineBetween(-75, -h / 2 - 28, -55, -h / 2);
     }
@@ -64,6 +84,13 @@
       this.hintNext.setVisible(showArrow);
       this.container.setVisible(true);
       this.container.setDepth(55);
+      this.container.setScale(0.88);
+      this.scene.tweens.add({
+        targets: this.container,
+        scale: 1,
+        duration: 180,
+        ease: 'Back.easeOut'
+      });
     }
 
     hide() {

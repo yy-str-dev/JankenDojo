@@ -4,33 +4,197 @@
 
   window.JD.VisualFactory = {
     /**
-     * 手のアイコンContainerを生成（背景円＋絵文字/記号）
+     * 色を暗くするヘルパー（0xRRGGBB）
+     */
+    darkenColor(color, factor = 0.72) {
+      const r = Math.max(0, Math.floor(((color >> 16) & 0xff) * factor));
+      const g = Math.max(0, Math.floor(((color >> 8) & 0xff) * factor));
+      const b = Math.max(0, Math.floor((color & 0xff) * factor));
+      return (r << 16) | (g << 8) | b;
+    },
+
+    /**
+     * 色を明るくするヘルパー（0xRRGGBB）
+     */
+    lightenColor(color, amount = 0.25) {
+      const r = Math.min(255, Math.floor(((color >> 16) & 0xff) + (255 - ((color >> 16) & 0xff)) * amount));
+      const g = Math.min(255, Math.floor(((color >> 8) & 0xff) + (255 - ((color >> 8) & 0xff)) * amount));
+      const b = Math.min(255, Math.floor((color & 0xff) + (255 - (color & 0xff)) * amount));
+      return (r << 16) | (g << 8) | b;
+    },
+
+    /**
+     * ポップなアーケード風背景を生成（ドット絵なしのベクター図形）
+     */
+    createArcadeBackground(scene, options = {}) {
+      const w = CONFIG.WIDTH;
+      const h = CONFIG.HEIGHT;
+      const baseColor = options.baseColor !== undefined ? options.baseColor : 0xfffbeb;
+      const rayColor = options.rayColor !== undefined ? options.rayColor : 0xfef3c7;
+      const rayCenterY = options.rayCenterY !== undefined ? options.rayCenterY : h * 0.34;
+      const animateRays = options.animateRays !== false;
+      const showFloor = options.showFloor !== false;
+      const floorColor = options.floorColor !== undefined ? options.floorColor : 0xfde68a;
+
+      const bgContainer = scene.add.container(0, 0).setDepth(0);
+
+      // ベース塗り
+      const base = scene.add.rectangle(w / 2, h / 2, w, h, baseColor);
+      bgContainer.add(base);
+
+      // 放射状サンバースト（回転可能）
+      const rayContainer = scene.add.container(w / 2, rayCenterY);
+      const rays = scene.add.graphics();
+      const numRays = 16;
+      const maxR = Math.max(w, h) * 1.25;
+      rays.fillStyle(rayColor, 0.75);
+      for (let i = 0; i < numRays; i++) {
+        if (i % 2 === 0) {
+          const a1 = (i / numRays) * Math.PI * 2;
+          const a2 = ((i + 1) / numRays) * Math.PI * 2;
+          rays.fillTriangle(
+            0,
+            0,
+            Math.cos(a1) * maxR,
+            Math.sin(a1) * maxR,
+            Math.cos(a2) * maxR,
+            Math.sin(a2) * maxR
+          );
+        }
+      }
+      rayContainer.add(rays);
+      bgContainer.add(rayContainer);
+
+      if (animateRays) {
+        scene.tweens.add({
+          targets: rayContainer,
+          angle: 360,
+          duration: 42000,
+          repeat: -1,
+          ease: 'Linear'
+        });
+      }
+
+      // ステージ床（バトルやタイトルの下部アクセント）
+      if (showFloor) {
+        const floorY = options.floorY !== undefined ? options.floorY : h - 220;
+        const floorG = scene.add.graphics();
+        floorG.fillStyle(floorColor, 0.85);
+        floorG.fillRect(0, floorY, w, h - floorY);
+        floorG.lineStyle(4, 0x1e293b, 0.15);
+        floorG.lineBetween(0, floorY, w, floorY);
+        // 柔らかいスポットライト楕円
+        floorG.fillStyle(0xffffff, 0.45);
+        floorG.fillEllipse(w / 2, floorY + 26, 360, 56);
+        bgContainer.add(floorG);
+      }
+
+      // 上下のポップなドット装飾（ハーフトーンではなく大きめデザインバブル）
+      const deco = scene.add.graphics();
+      deco.fillStyle(0xffffff, 0.45);
+      deco.fillCircle(44, 110, 18);
+      deco.fillCircle(w - 38, 145, 12);
+      deco.fillCircle(68, h - 280, 10);
+      deco.fillCircle(w - 58, h - 310, 16);
+      bgContainer.add(deco);
+
+      return bgContainer;
+    },
+
+    /**
+     * ポップな紙吹雪・スパーク演出（ベクター図形）
+     */
+    createBurstParticles(scene, x, y, colors = [0xf59e0b, 0xef4444, 0x3b82f6, 0x10b981, 0xec4899], count = 18) {
+      for (let i = 0; i < count; i++) {
+        const color = colors[i % colors.length];
+        const angle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.4;
+        const dist = 70 + Math.random() * 110;
+        const size = 6 + Math.random() * 7;
+
+        let shape;
+        if (i % 3 === 0) {
+          shape = scene.add.star(x, y, 5, size * 0.5, size, color).setDepth(70);
+        } else if (i % 3 === 1) {
+          shape = scene.add.circle(x, y, size * 0.65, color).setDepth(70);
+        } else {
+          shape = scene.add.rectangle(x, y, size * 1.3, size * 0.7, color).setDepth(70);
+        }
+        shape.setStrokeStyle(2, 0x1e293b, 0.8);
+
+        scene.tweens.add({
+          targets: shape,
+          x: x + Math.cos(angle) * dist,
+          y: y + Math.sin(angle) * dist - 20,
+          angle: (Math.random() - 0.5) * 360,
+          scale: { from: 0.4, to: 1.1 },
+          alpha: { from: 1, to: 0 },
+          duration: 620 + Math.random() * 260,
+          ease: 'Cubic.easeOut',
+          onComplete: () => shape.destroy()
+        });
+      }
+    },
+
+    /**
+     * 手のアイコンContainerを生成（立体アーケードメダル風）
      */
     createHandVisual(scene, hand, radius = 55) {
       const container = scene.add.container(0, 0);
 
       const bg = scene.add.graphics();
       const colors = {
-        [HANDS.ROCK]: 0xfde68a,
-        [HANDS.SCISSORS]: 0xbfdbfe,
-        [HANDS.PAPER]: 0xfecaca,
-        [HANDS.WELL]: 0xcbd5e1,
-        [HANDS.GCP]: 0xfef08a,
-        [HANDS.NONE]: 0xe5e7eb
+        [HANDS.ROCK]: 0xfbbf24,
+        [HANDS.SCISSORS]: 0x60a5fa,
+        [HANDS.PAPER]: 0xf87171,
+        [HANDS.WELL]: 0x94a3b8,
+        [HANDS.GCP]: 0xfde047,
+        [HANDS.NONE]: 0xd1d5db
+      };
+      const innerColors = {
+        [HANDS.ROCK]: 0xfef3c7,
+        [HANDS.SCISSORS]: 0xdbeafe,
+        [HANDS.PAPER]: 0xfee2e2,
+        [HANDS.WELL]: 0xe2e8f0,
+        [HANDS.GCP]: 0xfef9c3,
+        [HANDS.NONE]: 0xf3f4f6
       };
       const borderColors = {
-        [HANDS.ROCK]: 0xd97706,
-        [HANDS.SCISSORS]: 0x2563eb,
-        [HANDS.PAPER]: 0xdc2626,
-        [HANDS.WELL]: 0x475569,
-        [HANDS.GCP]: 0x9333ea,
-        [HANDS.NONE]: 0x9ca3af
+        [HANDS.ROCK]: 0xb45309,
+        [HANDS.SCISSORS]: 0x1d4ed8,
+        [HANDS.PAPER]: 0xb91c1c,
+        [HANDS.WELL]: 0x334155,
+        [HANDS.GCP]: 0x7e22ce,
+        [HANDS.NONE]: 0x6b7280
       };
 
-      bg.fillStyle(colors[hand] || 0xf3f4f6, 1);
+      const mainColor = colors[hand] || 0xf3f4f6;
+      const innerColor = innerColors[hand] || 0xffffff;
+      const borderColor = borderColors[hand] || 0x4b5563;
+
+      // ドロップシャドウ
+      bg.fillStyle(0x0f172a, 0.22);
+      bg.fillCircle(0, 6, radius + 1);
+
+      // 外側リング（ボタンの厚み色）
+      bg.fillStyle(borderColor, 1);
+      bg.fillCircle(0, 3, radius);
+
+      // メインカラー円
+      bg.fillStyle(mainColor, 1);
       bg.fillCircle(0, 0, radius);
-      bg.lineStyle(4, borderColors[hand] || 0x4b5563, 1);
+
+      // 内側の明るい面
+      bg.fillStyle(innerColor, 0.92);
+      bg.fillCircle(0, -1, radius * 0.84);
+
+      // 上部のツヤハイライト
+      bg.fillStyle(0xffffff, 0.55);
+      bg.fillEllipse(0, -radius * 0.45, radius * 0.95, radius * 0.42);
+
+      // 太いダークアウトライン
+      bg.lineStyle(4, 0x1e293b, 1);
       bg.strokeCircle(0, 0, radius);
+
       container.add(bg);
 
       const emojiMap = {
@@ -51,24 +215,26 @@
       };
 
       const iconFontSize =
-        hand === HANDS.GCP ? Math.round(radius * 0.44) : Math.round(radius * 0.9);
+        hand === HANDS.GCP ? Math.round(radius * 0.42) : Math.round(radius * 0.84);
       const labelFontSize =
         hand === HANDS.GCP
           ? Math.max(11, Math.round(radius * 0.18))
-          : Math.max(14, Math.round(radius * 0.28));
+          : Math.max(14, Math.round(radius * 0.27));
 
       const icon = scene.add
-        .text(0, -6, emojiMap[hand] || '❓', {
+        .text(0, -8, emojiMap[hand] || '❓', {
           fontSize: `${iconFontSize}px`,
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5);
 
       const label = scene.add
-        .text(0, radius * 0.56, labelMap[hand] || '', {
+        .text(0, radius * 0.54, labelMap[hand] || '', {
           fontSize: `${labelFontSize}px`,
-          color: '#1f2937',
+          color: '#1e293b',
           fontStyle: 'bold',
+          stroke: '#ffffff',
+          strokeThickness: 4,
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5);
@@ -442,36 +608,66 @@
     },
 
     /**
-     * 汎用角丸ボタン生成
+     * 汎用アーケード風立体ボタン生成
      */
-    createButton(scene, x, y, width, height, labelText, bgColor = 0x2563eb, textColor = '#ffffff') {
+    createButton(scene, x, y, width, height, labelText, bgColor = 0x2563eb, textColor = '#ffffff', options = {}) {
       const container = scene.add.container(x, y);
+      const radius = Math.min(18, Math.floor(height * 0.32));
+      const depth = 6;
+      const darkColor = this.darkenColor(bgColor, 0.65);
+      const fontSize = options.fontSize || (height >= 64 ? '26px' : height >= 48 ? '22px' : '18px');
+
       const bg = scene.add.graphics();
-      bg.fillStyle(bgColor, 1);
-      bg.fillRoundedRect(-width / 2, -height / 2, width, height, 14);
-      bg.lineStyle(3, 0x1e293b, 0.25);
-      bg.strokeRoundedRect(-width / 2, -height / 2, width, height, 14);
+      // ドロップシャドウ
+      bg.fillStyle(0x0f172a, 0.24);
+      bg.fillRoundedRect(-width / 2, -height / 2 + depth + 3, width, height, radius);
+
+      // 立体ベベル（下の厚み）
+      bg.fillStyle(darkColor, 1);
+      bg.fillRoundedRect(-width / 2, -height / 2 + depth, width, height, radius);
+      bg.lineStyle(3, 0x1e293b, 1);
+      bg.strokeRoundedRect(-width / 2, -height / 2 + depth, width, height, radius);
+
+      // トップ面コンテナ（押下時に沈む）
+      const topFace = scene.add.container(0, 0);
+      const topG = scene.add.graphics();
+      topG.fillStyle(bgColor, 1);
+      topG.fillRoundedRect(-width / 2, -height / 2, width, height, radius);
+
+      // 上部ハイライト（ツヤ感）
+      topG.fillStyle(0xffffff, 0.28);
+      topG.fillRoundedRect(-width / 2 + 6, -height / 2 + 4, width - 12, Math.max(8, height * 0.34), Math.max(6, radius - 4));
+
+      // 太いアウトライン
+      topG.lineStyle(3, 0x1e293b, 1);
+      topG.strokeRoundedRect(-width / 2, -height / 2, width, height, radius);
 
       const text = scene.add
-        .text(0, 0, labelText, {
-          fontSize: '24px',
+        .text(0, -1, labelText, {
+          fontSize,
           fontStyle: 'bold',
           color: textColor,
+          stroke: '#1e293b',
+          strokeThickness: textColor === '#ffffff' ? 4 : 0,
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5);
 
-      container.add([bg, text]);
-      container.setSize(width, height);
+      topFace.add([topG, text]);
+      container.add([bg, topFace]);
+      container.setSize(width, height + depth);
       container.setInteractive({ useHandCursor: true });
 
       container.on('pointerdown', () => {
-        container.setScale(0.95);
+        topFace.y = 4;
+        container.setScale(0.97);
       });
       container.on('pointerup', () => {
+        topFace.y = 0;
         container.setScale(1);
       });
       container.on('pointerout', () => {
+        topFace.y = 0;
         container.setScale(1);
       });
 

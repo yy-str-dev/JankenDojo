@@ -24,6 +24,15 @@
       const gap = 160;
       const y = CONFIG.HEIGHT - 125;
 
+      // アーケードコンパネ風の操作デッキ背景
+      this.deckBg = scene.add.graphics().setDepth(20);
+      this.deckBg.fillStyle(0x1e293b, 0.16);
+      this.deckBg.fillRoundedRect(24, y - 74, CONFIG.WIDTH - 48, 154, 28);
+      this.deckBg.fillStyle(0xffffff, 0.86);
+      this.deckBg.fillRoundedRect(24, y - 80, CONFIG.WIDTH - 48, 154, 28);
+      this.deckBg.lineStyle(4, 0x1e293b, 1);
+      this.deckBg.strokeRoundedRect(24, y - 80, CONFIG.WIDTH - 48, 154, 28);
+
       hands.forEach((hand, idx) => {
         const x = startX + idx * gap;
         this.basePositions[hand] = { x, y };
@@ -199,6 +208,7 @@
     }
 
     setVisible(visible) {
+      if (this.deckBg) this.deckBg.setVisible(visible);
       Object.values(this.buttons).forEach((btn) => btn.setVisible(visible));
     }
   }

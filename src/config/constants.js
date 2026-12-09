@@ -4,8 +4,8 @@
   window.JD.CONFIG = {
     WIDTH: 540,
     HEIGHT: 960,
-    BG_COLOR: '#ffffff',
-    FONT_FAMILY: '"Hiragino Kaku Gothic ProN", "Meiryo", "Yu Gothic", sans-serif',
+    BG_COLOR: '#fffbeb',
+    FONT_FAMILY: '"Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", "Meiryo", sans-serif',
     SELECT_TIME_LIMIT_MS: 3200, // 「けん！」の後の入力猶予
     ROBOT_POST_TIME_MS: 2000,    // ロボット戦・勝負フェーズでの後出し猶予
     COYOTE_TIME_MS: 500, // バーが終わってからの遊び時間
