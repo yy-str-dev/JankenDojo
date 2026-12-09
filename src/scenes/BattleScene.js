@@ -44,7 +44,7 @@
         rayColor: VisualFactory.lightenColor(accent, 0.72),
         floorColor: VisualFactory.lightenColor(accent, 0.56),
         rayCenterY: 285,
-        floorY: 470
+        floorY: 570
       });
 
       // 左上ナビゲーション（戻る・ヒント）
@@ -71,15 +71,15 @@
       this.roundIndicator = new RoundIndicator(this, this.enemyConfig);
 
       // 敵の足元の影
-      this.enemyShadow = this.add.ellipse(cx, 495, 190, 34, 0x0f172a, 0.16).setDepth(8);
+      this.enemyShadow = this.add.ellipse(cx, 595, 190, 34, 0x0f172a, 0.16).setDepth(8);
 
       // 敵キャラクター立ち絵
       this.enemyVisual = VisualFactory.createEnemyVisual(this, this.enemyConfig.id, 1.0);
-      this.enemyVisual.setPosition(cx, 285);
+      this.enemyVisual.setPosition(cx, 385);
       this.enemyVisual.setDepth(10);
       this.tweens.add({
         targets: this.enemyVisual,
-        y: 279,
+        y: 379,
         duration: 1300,
         yoyo: true,
         repeat: -1,
