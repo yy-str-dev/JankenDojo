@@ -333,7 +333,7 @@
       // 「じゃん」
       this.addTimer(250, () => {
         if (this.phase !== PHASES.SELECT) return;
-        sfx.chant();
+        sfx.jan();
         this.chantJanText.setVisible(true).setScale(0.6);
         this.tweens.add({
           targets: this.chantJanText,
@@ -345,9 +345,9 @@
       });
 
       // 「けん！」→ 入力受付開始
-      this.addTimer(750, () => {
+      this.addTimer(1000, () => {
         if (this.phase !== PHASES.SELECT) return;
-        sfx.chant();
+        sfx.ken();
         this.chantKenText.setVisible(true).setScale(0.6);
         this.tweens.add({
           targets: this.chantKenText,
