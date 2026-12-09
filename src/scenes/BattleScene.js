@@ -972,7 +972,8 @@
     }
 
     playVideoReviewSequence(playerHand, bothBroken, callback) {
-      const cx = CONFIG.WIDTH / 2;
+      const cx = CONFIG.WIDTH / 2,
+        cy = CONFIG.HEIGHT / 2;
 
       this.addTimer(1000, () => {
         this.speechBubble.show('ちょっと待った！\nビデオ判定を要求します！', true);
@@ -982,17 +983,8 @@
           this.showdownTapCallback = null;
           this.speechBubble.hide();
 
-          const recLabel = this.add
-            .text(30, 95, '● REC', {
-              fontSize: '28px',
-              fontStyle: 'bold',
-              color: '#ef4444',
-              backgroundColor: '#111827',
-              padding: { x: 10, y: 4 },
-              fontFamily: CONFIG.FONT_FAMILY
-            })
-            .setDepth(40);
-          this.showdownContainer.add(recLabel);
+          const replayLabels = this.createReplayLabels();
+          this.showdownContainer.add(replayLabels);
 
           if (bothBroken) {
             // カメラが両方壊れていて映らない
@@ -1019,24 +1011,64 @@
             this.tweens.add({
               targets: this.showdownPlayerHandObj,
               scale: 1,
-              duration: 1500,
+              duration: 3000,
               ease: 'Back.easeOut'
             });
 
             this.tweens.add({
               targets: newEnemyHand,
               scale: 1,
-              duration: 1500,
+              duration: 3000,
               ease: 'Back.easeOut',
               onComplete: () => {
-                this.addTimer(250, () => {
-                  callback(riggedHand, RESULTS.LOSE);
-                });
+                replayLabels.forEach(obj => obj.destroy());
+                callback(riggedHand, RESULTS.LOSE);
               }
             });
           }
         };
       });
+    }
+
+    createReplayLabels() {
+      var texts = [];
+      var gap = 0;
+      var screenWidth = CONFIG.WIDTH;
+      var y = CONFIG.HEIGHT / 2;
+
+      // テキストを画面幅いっぱいに並べる
+      var sample = this.add.text(0, y, "リプレイ中", {
+        fontSize: "32px",
+        color: "#ffffff",
+        fontStyle: "bold",
+        padding: { x: 10, y: 10 },
+      });
+
+      var pitch = sample.width + gap;
+      sample.destroy();
+
+      for (var i = 0; i < Math.ceil(screenWidth / pitch) + 2; i++) {
+        var text = this.add.text(i * pitch, y, "リプレイ中", {
+          fontSize: "32px",
+          color: '#ef4444',
+          backgroundColor: '#111827',
+          fontStyle: "bold",
+          padding: { x: 10, y: 10 },
+        }).setOrigin(0, 0.5);
+
+        texts.push(text);
+      }
+
+      // 左方向へループ移動
+      this.tweens.add({
+        targets: texts,
+        x: "-=" + pitch,
+        duration: 1500,
+        ease: "Linear",
+        repeat: -1
+      });
+
+      return texts;
     }
 
     // ------------------------------------------------------------------
