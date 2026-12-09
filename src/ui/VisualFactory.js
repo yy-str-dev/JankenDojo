@@ -83,10 +83,49 @@
     },
 
     /**
+     * 敵IDに対応する2桁連番（'01'〜）を返す
+     */
+    getEnemyAssetNumber(enemyId) {
+      const enemies = window.JD.ENEMIES || [];
+      const index = enemies.findIndex((e) => e.id === enemyId);
+      if (index < 0) return null;
+      return String(index + 1).padStart(2, '0');
+    },
+
+    /**
      * 敵キャラクターのビジュアルContainerを生成
      */
     createEnemyVisual(scene, enemyId, scale = 1) {
       const container = scene.add.container(0, 0);
+      const assetNum = this.getEnemyAssetNumber(enemyId);
+      const normalKey = assetNum ? `enemy_${assetNum}_normal` : null;
+
+      if (normalKey && scene.textures.exists(normalKey)) {
+        const targetHeight = 450;
+        const sprite = scene.add.image(0, 0, normalKey).setOrigin(0.5);
+        sprite.setScale(targetHeight / sprite.height);
+        container.add(sprite);
+
+        container.enemyImage = sprite;
+        container.setEnemyState = (state) => {
+          const targetKey = `enemy_${assetNum}_${state}`;
+          const keyToUse = scene.textures.exists(targetKey)
+            ? targetKey
+            : scene.textures.exists(normalKey)
+              ? normalKey
+              : null;
+          if (keyToUse && sprite.texture.key !== keyToUse) {
+            sprite.setTexture(keyToUse);
+            sprite.setScale(targetHeight / sprite.height);
+          }
+        };
+
+        container.setSize(Math.round(sprite.displayWidth), targetHeight);
+        container.setScale(scale);
+        return container;
+      }
+
+      container.setEnemyState = () => { };
       const g = scene.add.graphics();
 
       switch (enemyId) {

@@ -199,6 +199,7 @@
     // ------------------------------------------------------------------
     startIntroPhase() {
       this.phase = PHASES.INTRO;
+      this.enemyVisual.setEnemyState('normal');
       this.enemyVisual.setVisible(true);
       this.speechBubble.show(this.enemyConfig.introDialogue, true);
     }
@@ -250,6 +251,7 @@
       this.isInitialGuuPhase = false;
       this.preChantTapCallback = null;
 
+      this.enemyVisual.setEnemyState('normal');
       this.enemyVisual.setVisible(true);
       this.enemyVisual.setAlpha(1);
       this.showdownContainer.setVisible(false);
@@ -644,6 +646,13 @@
       this.phase = PHASES.REACTION;
       this.lastRoundResult = finalResult;
       this.showdownContainer.setVisible(false);
+      if (finalResult === RESULTS.WIN) {
+        this.enemyVisual.setEnemyState('lose');
+      } else if (finalResult === RESULTS.LOSE) {
+        this.enemyVisual.setEnemyState('win');
+      } else {
+        this.enemyVisual.setEnemyState('normal');
+      }
       this.enemyVisual.setVisible(true);
 
       const dialogue = this.enemyBehavior.getReactionDialogue(

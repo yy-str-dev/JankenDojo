@@ -6,6 +6,18 @@
       super({ key: 'BootScene' });
     }
 
+    preload() {
+      const enemies = window.JD.ENEMIES || [];
+      const states = ['normal', 'lose', 'win'];
+      enemies.forEach((_, index) => {
+        const num = String(index + 1).padStart(2, '0');
+        states.forEach((state) => {
+          const key = `enemy_${num}_${state}`;
+          this.load.image(key, `assets/images/${key}.png`);
+        });
+      });
+    }
+
     create() {
       this.scene.start('TitleScene');
     }
