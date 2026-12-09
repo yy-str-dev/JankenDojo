@@ -8,7 +8,7 @@
 
     preload() {
       const enemies = window.JD.ENEMIES || [];
-      const states = ['normal', 'lose', 'win'];
+      const states = ['normal', 'lose', 'win', 'thumbnail'];
       enemies.forEach((_, index) => {
         const num = String(index + 1).padStart(2, '0');
         states.forEach((state) => {

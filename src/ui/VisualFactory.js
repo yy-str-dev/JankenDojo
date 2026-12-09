@@ -259,6 +259,27 @@
     },
 
     /**
+     * ステージ選択用の敵サムネイルContainerを生成
+     */
+    createEnemyThumbnail(scene, enemyId, maxWidth = 126, maxHeight = 78) {
+      const assetNum = this.getEnemyAssetNumber(enemyId);
+      const thumbKey = assetNum ? `enemy_${assetNum}_thumbnail` : null;
+
+      if (thumbKey && scene.textures.exists(thumbKey)) {
+        const container = scene.add.container(0, 0);
+        const sprite = scene.add.image(0, 0, thumbKey).setOrigin(0.5);
+        const fitScale = Math.min(maxWidth / sprite.width, maxHeight / sprite.height);
+        sprite.setScale(fitScale);
+        container.add(sprite);
+        container.enemyImage = sprite;
+        container.setSize(Math.round(sprite.displayWidth), Math.round(sprite.displayHeight));
+        return container;
+      }
+
+      return this.createEnemyVisual(scene, enemyId, 0.34);
+    },
+
+    /**
      * 敵キャラクターのビジュアルContainerを生成
      */
     createEnemyVisual(scene, enemyId, scale = 1) {

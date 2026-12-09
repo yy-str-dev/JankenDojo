@@ -135,8 +135,8 @@
           cardBg.strokeRoundedRect(-cardW / 2, -cardH / 2, cardW, cardH, 18);
           card.add(cardBg);
 
-          // 敵アイコン
-          const icon = VisualFactory.createEnemyVisual(this, enemy.id, 0.34);
+          // 敵サムネイル
+          const icon = VisualFactory.createEnemyThumbnail(this, enemy.id);
           icon.setPosition(0, -18);
           card.add(icon);
 
