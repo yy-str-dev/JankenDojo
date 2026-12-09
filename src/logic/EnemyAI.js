@@ -433,10 +433,14 @@
       const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER, HANDS.WELL];
 
       if (context.roundResults.filter(r => r === RESULTS.WIN).length === 2) {
+        this._enemyHand = HANDS.WELL;
+
         return HANDS.WELL;
       }
 
-      return pool[Math.floor(Math.random() * pool.length)];
+      this._enemyHand = pool[Math.floor(Math.random() * pool.length)];
+
+      return this._enemyHand;
     }
 
     getReactionDialogue(result, roundIndex) {
