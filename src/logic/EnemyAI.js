@@ -66,8 +66,8 @@
 
     getReactionDialogue(result) {
       if (result === RESULTS.WIN) return 'ハサミが…！だが俺はチョキしか出せん！';
-      if (result === RESULTS.LOSE) return 'チョキで切り刻んでやったぜ！';
-      return 'チョキ同士の斬り合いだな！';
+      if (result === RESULTS.LOSE) return 'ハサミで切り刻んでやったぜ！';
+      return 'ハサミ同士の斬り合いだな！';
     }
   }
 

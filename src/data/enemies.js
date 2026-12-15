@@ -22,7 +22,7 @@
       targetCount: 3,
       objectiveText: '3回連続で勝て！',
       introDialogue: 'おぬしはわしに勝つことはできん！',
-      hintText: '1回目に出した手をよく覚えておこう。',
+      hintText: '頑固おやじは頑固だ！',
       accentColor: 0xd97706
     },
     {
@@ -33,7 +33,7 @@
       targetCount: 3,
       objectiveText: '3回連続で勝て！',
       introDialogue: '拙者の忍法、見切れるかな…？',
-      hintText: '1回目の「じゃんけん」中のつぶやきに注目！',
+      hintText: '「じゃんけん」中のつぶやきに注目！',
       accentColor: 0x374151
     },
     {
@@ -44,7 +44,7 @@
       targetCount: 1,
       objectiveText: '1回勝て！',
       introDialogue: 'ピピピ…アナタノ手ヲ\n完全予測シマス。勝率0%デス。',
-      hintText: '時間内に手を出さずに待ってみると…？',
+      hintText: 'こちらの手を完全に読んでいる！\n真っ向勝負では勝てないみたいだ！',
       accentColor: 0x06b6d4
     },
     {
@@ -55,7 +55,7 @@
       targetCount: 1,
       objectiveText: '1回勝て！',
       introDialogue: '……私はお前を映す鏡なり...',
-      hintText: '手を選ぶだけでなく、グーをドラッグして鏡にぶつけられるかも？',
+      hintText: '鏡で真似をしている！\n鏡が割れれば...！',
       accentColor: 0x60a5fa
     },
     {
@@ -66,7 +66,7 @@
       targetCount: 1,
       objectiveText: '1回勝て！',
       introDialogue: 'じゃんけんの勝率は50-50',
-      hintText: '左右の監視カメラをグーとパーでドラッグして壊そう！',
+      hintText: 'ビデオ判定で勝敗が覆る！\nカメラを壊せないか...！',
       accentColor: 0xef4444
     },
     {
@@ -77,7 +77,7 @@
       targetCount: 2,
       objectiveText: '2回勝て！',
       introDialogue: 'ルールはシンプル。\nグー・チョキ・パーは各1回のみだ！',
-      hintText: '2回目の甘い誘いに乗るな！言われた手に勝つ手を出せ。',
+      hintText: '2回目の甘い誘いに乗るな！敵の裏を読め！',
       accentColor: 0x8b5cf6
     },
     {
@@ -110,7 +110,7 @@
       targetCount: 1,
       objectiveText: '1回勝て！',
       introDialogue: 'ぼく、最強の「グーチョキパー」を\n編み出したんだ！絶対負けないよ！',
-      hintText: '「じゃんけん」の前の「最初はグー」に注目！\nそのタイミングでパーを出してみよう！',
+      hintText: 'ズルをしていて普通には勝てないようだ！\n掛け声に注目してみよう！',
       accentColor: 0xf59e0b
     },
     {
@@ -121,7 +121,7 @@
       targetCount: 3,
       objectiveText: '3回連続で勝て！',
       introDialogue: 'お前が何を出すかはお見通しだ。',
-      hintText: '両手がハサミではなくなっている…！\nよく見れば何を出してくるか分かるはず。',
+      hintText: 'シザーハンズ帰ってきた！\n前回とは様子が違うようだ...？',
       accentColor: 0xec4899
     },
     {
@@ -132,7 +132,7 @@
       targetCount: 3,
       objectiveText: '3回勝て！',
       introDialogue: 'さあて、今日のじゃんけんは〜？\nこのプラカードに注目よ！',
-      hintText: 'プラカードの手に「負ける手」を出してくるぞ。\n見せている手と同じ手を出せば勝てる！',
+      hintText: '見せている手に騙されるな！敵の裏を読め！',
       accentColor: 0x10b981
     },
     {
@@ -143,7 +143,7 @@
       targetCount: 1,
       objectiveText: '1回勝て！',
       introDialogue: 'どすこい！土俵の上では\n力と技がすべてでごわす！',
-      hintText: 'パーを出して相撲の立ち合いに持ち込め！\n押し出される前に画面を連打だ！',
+      hintText: 'じゃんけんでは勝てないようだ！\n突っ張りで土俵から押し出せ！',
       accentColor: 0xb45309
     },
     {
@@ -165,7 +165,7 @@
       targetCount: 3,
       objectiveText: '3回勝て！',
       introDialogue: 'ついにここまで来たか…！\n余計な小細工はなしだ！真っ向勝負！',
-      hintText: '特別なギミックは何もない！\n正々堂々じゃんけんで3回勝とう！',
+      hintText: '正々堂々じゃんけんで3回勝とう！',
       accentColor: 0xf97316
     }
   ];
