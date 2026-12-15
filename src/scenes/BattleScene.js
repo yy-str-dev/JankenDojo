@@ -86,6 +86,9 @@
         ease: 'Sine.easeInOut'
       });
 
+      // 鏡用オブジェクト
+      this.mirrorObj = null;
+
       // 野球選手用カメラ等、敵固有オブジェクト初期化
       this.camerasMap = {};
       this.asariPlacard = null;
@@ -208,6 +211,9 @@
 
     setupDropTargets() {
       const targets = [{ key: 'enemy', object: this.enemyVisual, radius: 115 }];
+      if (this.mirrorObj) {
+        targets.push({ key: "mirror", object: this.mirrorObj, radius: 85 });
+      }
       if (this.camerasMap.left) {
         targets.push({ key: 'camera_left', object: this.camerasMap.left, radius: 85 });
       }
@@ -951,6 +957,12 @@
           pushOutPlayer();
         }
       });
+    }
+
+    createMirrorObject() {
+      this.mirrorObj = this.add.container(330, 230);
+      // this.mirrorObj = this.add.circle(330, 230, 30, "#FFF", 1)
+      //   .setDepth(999);
     }
 
     // ------------------------------------------------------------------

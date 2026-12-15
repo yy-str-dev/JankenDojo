@@ -189,12 +189,16 @@
       this.mirrorBroken = false;
     }
 
+    onBattleStart(scene) {
+      scene.createMirrorObject();
+    }
+
     getDraggableHands() {
       return [HANDS.ROCK];
     }
 
     onHandDroppedOnTarget(scene, hand, targetKey) {
-      if (hand === HANDS.ROCK && targetKey === 'enemy' && !this.mirrorBroken) {
+      if (hand === HANDS.ROCK && targetKey === 'mirror' && !this.mirrorBroken) {
         this.mirrorBroken = true;
         scene.triggerMirrorBreakWin();
         return true;
