@@ -438,9 +438,18 @@
           this.handButtons.setMysteryMode(true);
           this.addTimer(350, () => {
             if (this.phase !== PHASES.SELECT) return;
-            this.handButtons.shufflePositions(() => {
-              this.addTimer(250, onProceedToJanken);
-            });
+            const doShuffle = (remaining) => {
+              if (this.phase !== PHASES.SELECT) return;
+              this.handButtons.shufflePositions(() => {
+                if (this.phase !== PHASES.SELECT) return;
+                if (remaining > 1) {
+                  this.addTimer(150, () => doShuffle(remaining - 1));
+                } else {
+                  this.addTimer(250, onProceedToJanken);
+                }
+              });
+            };
+            doShuffle(3);
           });
         });
       }

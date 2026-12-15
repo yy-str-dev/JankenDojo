@@ -161,14 +161,14 @@
     shufflePositions(onComplete) {
       const hands = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
       const slots = hands.map((h) => ({ ...this.defaultPositions[h] }));
-      // 必ず元の位置と異なる並びになるようシャッフル
+      // 必ず現在の位置と異なる並びになるようシャッフル
       for (let i = slots.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [slots[i], slots[j]] = [slots[j], slots[i]];
       }
       if (
-        slots[0].x === this.defaultPositions[hands[0]].x &&
-        slots[1].x === this.defaultPositions[hands[1]].x
+        slots[0].x === this.basePositions[hands[0]].x &&
+        slots[1].x === this.basePositions[hands[1]].x
       ) {
         [slots[0], slots[1]] = [slots[1], slots[0]];
       }
