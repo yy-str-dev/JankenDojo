@@ -533,6 +533,7 @@
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5)
+        .setDepth(40)
         .setAngle(-6);
 
       this.showdownContainer.add([enemyHandVis, ponText]);
@@ -644,6 +645,7 @@
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5)
+        .setDepth(40)
         .setAngle(-6);
 
       const playerHandVis = VisualFactory.createHandVisual(this, playerHand, 86);
@@ -850,6 +852,8 @@
           fontSize: '26px',
           fontStyle: 'bold',
           color: '#dc2626',
+          stroke: "#1e293b",
+          strokeThickness: 5,
           fontFamily: CONFIG.FONT_FAMILY
         })
         .setOrigin(0.5)
@@ -928,7 +932,7 @@
                 .setFontSize('44px')
                 .setColor('#dc2626');
             }
-            mashHint.setText(`連打！ (0 / ${targetTaps})`).setVisible(true);
+            mashHint.setText(`連打！`).setVisible(true);
 
             this.addTimer(2600, () => {
               if (!finished) {
@@ -938,7 +942,7 @@
           }
         } else {
           const progress = Math.min(1, tapCount / targetTaps);
-          mashHint.setText(`連打！ (${tapCount} / ${targetTaps})`);
+          mashHint.setText(`連打！`);
           if (this.showdownPlayerHandObj) {
             this.showdownPlayerHandObj.y = 640 - progress * 220;
           }

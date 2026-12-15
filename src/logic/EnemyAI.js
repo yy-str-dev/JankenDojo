@@ -568,13 +568,13 @@
 
     getReactionDialogue(result) {
       if (result === RESULTS.WIN) {
-        return 'ごっつぁんです…！見事な押し出しでごわす！';
+        return 'ごっつぁんです…！\n見事な押し出しでごわす！';
       }
       if (result === RESULTS.LOSE) {
-        return 'どすこい！土俵の外へ出てしまったでごわすな！';
+        return 'どすこい！\n土俵の外へ出てしまったでごわすな！';
       }
       if (result === 'TORINAOSHI') {
-        return '待ったなし！気合いを入れ直して取り直しでごわす！';
+        return '待ったなし！\n気合いを入れ直して取り直しでごわす！';
       }
       return 'もう一番でごわす！';
     }
