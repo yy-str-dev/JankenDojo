@@ -444,9 +444,9 @@
     }
 
     decideEnemyHand(playerHand, roundIndex, context) {
-      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER, HANDS.WELL];
+      const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
 
-      if (context.roundResults.filter(r => r === RESULTS.WIN).length === 2) {
+      if (roundIndex >= 2) {
         this._enemyHand = HANDS.WELL;
 
         return HANDS.WELL;
@@ -512,9 +512,9 @@
     }
 
     getReactionDialogue(result) {
-      if (result === RESULTS.WIN) return 'ばかな…！このパーが見切られただと！？';
+      if (result === RESULTS.WIN) return 'ばかな…！この手が見切られただと！？';
       if (result === RESULTS.LOSE) return 'ふっ…お前の手はすべてお見通しだ！';
-      return 'なに！？パー同士だと…！？';
+      return 'なに！？同じ手だと…！？';
     }
   }
 
