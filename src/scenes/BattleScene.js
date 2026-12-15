@@ -721,9 +721,39 @@
       }
 
       this.addTimer(1100, () => {
-        if (this.phase === PHASES.SHOWDOWN) {
-          this.startReactionPhase(finalResult);
-        }
+        const rightX = CONFIG.WIDTH - 30;
+        const bottomY = CONFIG.HEIGHT - 30;
+        const tapText = this.add
+          .text(rightX, bottomY, "Tap", {
+            fontSize: '40px',
+            fontStyle: 'bold',
+            color: "#facc15",
+            stroke: '#1e293b',
+            strokeThickness: 10,
+            align: 'center',
+            fontFamily: CONFIG.FONT_FAMILY
+          })
+          .setAlpha(0)
+          .setOrigin(0.5);
+        tapText.x -= tapText.width / 2;
+        tapText.y -= tapText.height / 2;
+        tapText.alpha = 1;
+        this.tweens.add({
+          targets: tapText,
+          scale: 0.85,
+          yoyo: true,
+          duration: 500,
+          repeat: -1,
+          ease: "Sine.easeInOut"
+        });
+        this.input.once("pointerdown", (pointer) => {
+          this.input.once("pointerup", (pointer) => {
+            if (this.phase === PHASES.SHOWDOWN) {
+              tapText.destroy();
+              this.startReactionPhase(finalResult);
+            }
+          });
+        });
       });
     }
 
