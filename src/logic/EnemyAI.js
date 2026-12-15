@@ -462,7 +462,7 @@
         if (result === RESULTS.WIN) {
           return "Quoi ?! Couvert par du papier ?! C'est pas juste...";
         } else if (result === RESULTS.LOSE) {
-          return "Hop ! Dans le puits ! C'est gagné !";
+          return "Hop !Le puits ne perd que contre la feuille.";
         }
       }
       else {

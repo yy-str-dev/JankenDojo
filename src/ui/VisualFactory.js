@@ -209,7 +209,7 @@
         [HANDS.ROCK]: 'グー',
         [HANDS.SCISSORS]: 'チョキ',
         [HANDS.PAPER]: 'パー',
-        [HANDS.WELL]: '井戸',
+        [HANDS.WELL]: 'Le puits',
         [HANDS.GCP]: 'グーチョキパー',
         [HANDS.NONE]: 'なし'
       };
