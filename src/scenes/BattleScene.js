@@ -834,6 +834,7 @@
       // 「あいこ」とは表示せず、少しの間を作る
       if (this.showdownPonTextObj) {
         this.showdownPonTextObj.setText('…').setAngle(0);
+        this.showdownContainer.bringToTop(this.showdownPonTextObj);
       }
 
       let tapCount = 0;
@@ -943,6 +944,15 @@
         } else {
           const progress = Math.min(1, tapCount / targetTaps);
           mashHint.setText(`連打！`);
+          this.tweens.add({
+            targets: mashHint,
+            x: `random(${mashHint.x - 5},${mashHint.x + 5})`,
+            y: `random(${mashHint.y - 5},${mashHint.y + 5})`,
+            duration: 50,
+            ease: 'Linear',
+            repeat: -1
+          });
+
           if (this.showdownPlayerHandObj) {
             this.showdownPlayerHandObj.y = 640 - progress * 220;
           }
