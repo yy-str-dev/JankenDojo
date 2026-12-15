@@ -980,6 +980,7 @@
         this.showdownPonTextObj.setScale(0);
 
         this.showdownTapCallback = () => {
+          const noiseImages = [];
           this.showdownTapCallback = null;
           this.speechBubble.hide();
 
@@ -987,11 +988,38 @@
           this.showdownContainer.add(replayLabels);
 
           if (bothBroken) {
-            // カメラが両方壊れていて映らない
-            if (this.showdownPonTextObj) {
-              this.showdownPonTextObj.setText('映像なし！？').setColor('#2563eb');
+            // カメラが両方壊れていて映らない：画面ノイズを表示
+            if (this.textures.exists('noise_1')) {
+              const noiseImg = this.add
+                .image(cx, CONFIG.HEIGHT / 2, 'noise_1')
+                .setAlpha(0.5);
+              this.showdownContainer.add(noiseImg);
+              replayLabels.forEach((label) => this.showdownContainer.bringToTop(label));
+              if (this.showdownPonTextObj) {
+                this.showdownContainer.bringToTop(this.showdownPonTextObj);
+              }
+
+              let noiseFrame = 1;
+              const noiseTimer = this.time.addEvent({
+                delay: 80,
+                loop: true,
+                callback: () => {
+                  if (!noiseImg.active) return;
+                  noiseFrame = (noiseFrame % 5) + 1;
+                  const key = `noise_${noiseFrame}`;
+                  if (this.textures.exists(key)) {
+                    noiseImg.setTexture(key);
+                  }
+                }
+              });
+              this.activeTimers.push(noiseTimer);
+              noiseImg.once('destroy', () => noiseTimer.remove(false));
+              noiseImages.push(noiseImg);
             }
-            this.addTimer(900, () => {
+
+            this.addTimer(3000, () => {
+              noiseImages.forEach(img => img.destroy());
+              replayLabels.forEach(label => label.destroy());
               callback(JankenJudge.getLosingHand(playerHand), RESULTS.WIN);
             });
           } else {

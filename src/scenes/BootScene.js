@@ -16,6 +16,11 @@
           this.load.image(key, `assets/images/${key}.png`);
         });
       });
+
+      for (let i = 1; i <= 5; i++) {
+        const key = `noise_${i}`;
+        this.load.image(key, `assets/images/${key}.png`);
+      }
     }
 
     create() {
