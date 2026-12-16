@@ -1014,29 +1014,29 @@
       this.camerasMap = { left: leftCam, right: rightCam };
     }
 
-    breakBaseballCamera(side) {
+    breakBaseballCamera(side, hand) {
       sfx.breakGlass();
       const cam = this.camerasMap[side];
       if (!cam) return;
       cam.setAlpha(0.25);
       if (cam.recDot) cam.recDot.setVisible(false);
 
-      const boom = this.add
-        .text(cam.x, cam.y, '💥破壊!', {
-          fontSize: '24px',
-          fontStyle: 'bold',
-          color: '#ef4444',
-          fontFamily: CONFIG.FONT_FAMILY
-        })
+      let imgKey = '';
+      if (hand === HANDS.ROCK) {
+        imgKey = 'stone';
+      }
+      else if (hand === HANDS.PAPER) {
+        imgKey = 'paper';
+      }
+      const effect = this.add.image(cam.x, cam.y, imgKey)
         .setOrigin(0.5)
         .setDepth(30);
 
       this.tweens.add({
-        targets: boom,
-        y: cam.y - 30,
+        targets: effect,
         alpha: 0,
         duration: 700,
-        onComplete: () => boom.destroy()
+        onComplete: () => effect.destroy()
       });
     }
 

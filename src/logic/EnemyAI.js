@@ -248,14 +248,14 @@
       if (targetKey === 'camera_left' && !this.leftCameraBroken) {
         this.leftCameraBroken = true;
         this.usedCameraHands.push(hand);
-        scene.breakBaseballCamera('left');
+        scene.breakBaseballCamera('left', hand);
         scene.handButtons.setConfig(this.getDisabledHands(), this.getDraggableHands());
         return true;
       }
       if (targetKey === 'camera_right' && !this.rightCameraBroken) {
         this.rightCameraBroken = true;
         this.usedCameraHands.push(hand);
-        scene.breakBaseballCamera('right');
+        scene.breakBaseballCamera('right', hand);
         scene.handButtons.setConfig(this.getDisabledHands(), this.getDraggableHands());
         return true;
       }
