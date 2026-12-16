@@ -71,7 +71,7 @@
     },
     {
       id: 'restricted_janken',
-      name: '限定じゃんけん',
+      name: 'ギャンブラー',
       totalRounds: 3,
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 2,
