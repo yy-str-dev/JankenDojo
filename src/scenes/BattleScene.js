@@ -476,7 +476,7 @@
     showAsariPlacard(hand) {
       this.clearPlacard();
       this.asariPlacard = VisualFactory.createPlacardVisual(this, hand);
-      this.asariPlacard.setPosition(CONFIG.WIDTH / 2 + 130, 285).setDepth(16).setScale(0.5);
+      this.asariPlacard.setPosition(CONFIG.WIDTH / 2 + 100, 285).setAngle(15).setDepth(16).setScale(0.5);
       this.tweens.add({
         targets: this.asariPlacard,
         scale: 1,
