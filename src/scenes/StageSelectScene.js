@@ -244,6 +244,7 @@
 
           card.add([qText, unknownName]);
         }
+        sfx.playBgm("stage_select", 0.1);
       });
 
       // セーブデータリセット

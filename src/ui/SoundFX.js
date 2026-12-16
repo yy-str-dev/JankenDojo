@@ -6,7 +6,15 @@
     ken: 'assets/se/ken.wav',
     pon: 'assets/se/pon.wav',
     saishowa: 'assets/se/saishowa.wav',
-    guu: 'assets/se/guu.wav'
+    guu: 'assets/se/guu.wav',
+    stageClear: 'assets/se/win.mp3'
+  };
+
+  // BGMファイルを追加する場合はここに key: 'assets/bgm/xxx.mp3' の形式で登録できます
+  const DEFAULT_BGM_FILES = {
+    title: "assets/bgm/title.mp3",
+    stage_select: "assets/bgm/stage_select.mp3",
+    game: "assets/bgm/game.mp3"
   };
 
   class SoundFX {
@@ -17,7 +25,14 @@
       this.rawBuffers = new Map();
       this.loading = new Map();
 
+      this.bgmSource = null;
+      this.bgmGain = null;
+      this.currentBgmKey = null;
+      this._bgmRequestId = 0;
+      this._unlockBound = false;
+
       this.loadAll(DEFAULT_SOUND_FILES);
+      this.loadAll(DEFAULT_BGM_FILES);
     }
 
     ensureContext(ignoreMuted = false) {
@@ -30,8 +45,26 @@
       }
       if (this.ctx && this.ctx.state === 'suspended' && !this.muted) {
         this.ctx.resume().catch(() => { });
+        this._bindUnlockOnGesture();
       }
       return this.ctx;
+    }
+
+    _bindUnlockOnGesture() {
+      if (this._unlockBound) return;
+      this._unlockBound = true;
+      const unlock = () => {
+        if (this.ctx && this.ctx.state === 'suspended' && !this.muted) {
+          this.ctx.resume().catch(() => { });
+        }
+        if (!this.ctx || this.ctx.state === 'running') {
+          window.removeEventListener('pointerdown', unlock);
+          window.removeEventListener('keydown', unlock);
+          this._unlockBound = false;
+        }
+      };
+      window.addEventListener('pointerdown', unlock, { passive: true });
+      window.addEventListener('keydown', unlock, { passive: true });
     }
 
     /**
@@ -216,7 +249,136 @@
     saishowa() {
       this.playFile('saishowa', 0.8);
     }
+
+    stageClear() {
+      this.playFile('stageClear', 0.3);
+    }
+
+    _startBgmBuffer(ctx, buffer, volume, loop) {
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      source.loop = Boolean(loop);
+      gain.gain.setValueAtTime(volume, ctx.currentTime);
+      source.connect(gain);
+      gain.connect(ctx.destination);
+      source.onended = () => {
+        if (this.bgmSource === source) {
+          this.bgmSource = null;
+          this.bgmGain = null;
+          this.currentBgmKey = null;
+        }
+      };
+      source.start(0);
+      this.bgmSource = source;
+      this.bgmGain = gain;
+    }
+
+    /**
+     * BGMを再生する
+     * @param {string} key 登録済みキーまたは音声ファイルのURL/パス
+     * @param {number|{volume?: number, loop?: boolean}} [volume=0.4] 音量またはオプション
+     * @param {boolean} [loop=true] ループ再生するか
+     * @returns {boolean} 再生または読み込みを開始できた場合は true
+     */
+    playBgm(key, volume = 0.4, loop = true) {
+      if (!key) return false;
+
+      let resolvedVolume = volume;
+      let resolvedLoop = loop;
+      if (typeof volume === 'object' && volume !== null) {
+        resolvedVolume = typeof volume.volume === 'number' ? volume.volume : 0.4;
+        resolvedLoop = typeof volume.loop === 'boolean' ? volume.loop : true;
+      }
+
+      if (this.currentBgmKey === key && this.bgmSource) {
+        return true;
+      }
+
+      this.stopBgm();
+      const requestId = ++this._bgmRequestId;
+      this.currentBgmKey = key;
+
+      const ctx = this.ensureContext();
+      if (!ctx) return false;
+
+      const buffer = this.buffers.get(key);
+      if (buffer) {
+        this._startBgmBuffer(ctx, buffer, resolvedVolume, resolvedLoop);
+        return true;
+      }
+
+      const playDecoded = (decoded) => {
+        if (!decoded || requestId !== this._bgmRequestId || this.muted) return;
+        const activeCtx = this.ensureContext();
+        if (!activeCtx) return;
+        this._startBgmBuffer(activeCtx, decoded, resolvedVolume, resolvedLoop);
+      };
+
+      if (this.rawBuffers.has(key)) {
+        this._decodeAndCache(key, this.rawBuffers.get(key))
+          .then(playDecoded)
+          .catch(() => { });
+        return true;
+      }
+
+      if (this.loading.has(key)) {
+        this.loading.get(key).then(playDecoded).catch(() => { });
+        return true;
+      }
+
+      if (key.includes('/') || key.includes('.')) {
+        this.load(key, key).then(playDecoded).catch(() => { });
+        return true;
+      }
+
+      return false;
+    }
+
+    /**
+     * 再生中のBGMを停止する
+     */
+    stopBgm() {
+      this._bgmRequestId += 1;
+      this.currentBgmKey = null;
+
+      if (this.bgmSource) {
+        try {
+          this.bgmSource.onended = null;
+          this.bgmSource.stop();
+        } catch (_) { }
+        try {
+          this.bgmSource.disconnect();
+        } catch (_) { }
+        this.bgmSource = null;
+      }
+
+      if (this.bgmGain) {
+        try {
+          this.bgmGain.disconnect();
+        } catch (_) { }
+        this.bgmGain = null;
+      }
+    }
+
+    /**
+     * 再生中のBGMの音量を変更する
+     * @param {number} volume 音量
+     */
+    setBgmVolume(volume) {
+      if (this.bgmGain && this.ctx) {
+        this.bgmGain.gain.setValueAtTime(volume, this.ctx.currentTime);
+      }
+    }
   }
 
-  window.JD.sfx = new SoundFX();
+  const sfx = new SoundFX();
+  window.JD.sfx = sfx;
+  window.JD.bgm = {
+    load: (key, url) => sfx.load(key, url),
+    loadAll: (soundMap) => sfx.loadAll(soundMap),
+    play: (key, volume, loop) => sfx.playBgm(key, volume, loop),
+    stop: () => sfx.stopBgm(),
+    setVolume: (volume) => sfx.setBgmVolume(volume)
+  };
 })();

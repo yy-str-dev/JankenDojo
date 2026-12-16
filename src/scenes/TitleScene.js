@@ -160,6 +160,7 @@
         sfx.click();
         this.scene.start('StageSelectScene');
       });
+      sfx.playBgm("title", 0.1);
     }
   }
 

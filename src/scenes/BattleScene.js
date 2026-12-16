@@ -205,6 +205,8 @@
         .setDepth(5);
       this.tapZone.on('pointerup', () => this.handleScreenTap());
 
+      sfx.playBgm("game", 0.1);
+
       // フェーズ1開始
       this.startIntroPhase();
     }
@@ -1298,6 +1300,7 @@
 
       if (isWin) {
         VisualFactory.createBurstParticles(this, cx, py + 47);
+        sfx.stageClear();
       }
     }
 
