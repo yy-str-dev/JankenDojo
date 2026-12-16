@@ -159,7 +159,7 @@
     },
     {
       id: 'naked_man',
-      name: '裸の男(ラスボス)',
+      name: '師範代',
       totalRounds: 5,
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 3,
