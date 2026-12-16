@@ -29,9 +29,9 @@
       id: 'ninja',
       name: '忍者',
       totalRounds: 5,
-      winType: WIN_TYPES.WIN_STREAK,
+      winType: WIN_TYPES.WIN_COUNT,
       targetCount: 3,
-      objectiveText: '3回連続で勝て！',
+      objectiveText: '3回勝て！',
       introDialogue: '拙者の忍法、見切れるかな…？',
       hintText: '「じゃんけん」中のつぶやきに注目！',
       accentColor: 0x374151
