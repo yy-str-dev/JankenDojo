@@ -544,9 +544,20 @@
 
   // 13. 相撲取り
   class SumoWrestlerBehavior extends BaseEnemyBehavior {
+    _isJankenPaper;
+
+    constructor(config) {
+      super(config);
+      this._isJankenPaper = false;
+    }
+
     decideEnemyHand(playerHand) {
       if (playerHand === HANDS.NONE) return HANDS.NONE;
-      if (playerHand === HANDS.PAPER) return HANDS.PAPER;
+      if (playerHand === HANDS.PAPER) {
+        this._isJankenPaper = true;
+        return HANDS.PAPER;
+      }
+
       return JankenJudge.getWinningHand(playerHand);
     }
 
@@ -571,7 +582,12 @@
         return 'ごっつぁんです…！\n見事な押し出しでごわす！';
       }
       if (result === RESULTS.LOSE) {
-        return 'どすこい！\n土俵の外へ出てしまったでごわすな！';
+        if (this._isJankenPaper) {
+          return 'どすこい！\n土俵の外へ出てしまったでごわすな！';
+        }
+        else {
+          return 'どすこい！\n一本取ったでごわす！';
+        }
       }
       if (result === 'TORINAOSHI') {
         return '待ったなし！\n気合いを入れ直して取り直しでごわす！';
