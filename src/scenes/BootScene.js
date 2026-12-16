@@ -21,6 +21,9 @@
         const key = `noise_${i}`;
         this.load.image(key, `assets/images/${key}.png`);
       }
+      this.load.image('camera', 'assets/images/camera.png');
+      this.load.image('stone', 'assets/images/stone.png');
+      this.load.image('paper', 'assets/images/paper.png');
     }
 
     create() {

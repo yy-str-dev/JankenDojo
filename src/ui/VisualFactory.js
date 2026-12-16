@@ -607,22 +607,12 @@
      */
     createCameraVisual(scene, side = 'left') {
       const container = scene.add.container(0, 0);
-      const g = scene.add.graphics();
-      g.fillStyle(0x94a3b8, 1);
-      g.fillRoundedRect(-36, -22, 72, 44, 8);
-      g.lineStyle(3, 0x334155, 1);
-      g.strokeRoundedRect(-36, -22, 72, 44, 8);
-      // レンズ
-      const lensX = side === 'left' ? 28 : -28;
-      g.fillStyle(0x0ea5e9, 1);
-      g.fillCircle(lensX, 0, 14);
-      g.lineStyle(3, 0x1e293b, 1);
-      g.strokeCircle(lensX, 0, 14);
-      container.add(g);
+      const image = scene.add.image(0, 0, "camera");
 
-      const recDot = scene.add.circle(side === 'left' ? -20 : 20, -10, 5, 0xef4444);
-      container.add(recDot);
-      container.recDot = recDot;
+      if (side === 'left') {
+        image.setFlipX(true);
+      }
+      container.add(image);
 
       container.setSize(90, 70);
       return container;
