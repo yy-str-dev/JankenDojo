@@ -384,13 +384,13 @@
     runElementaryInitialGuuFlow(onProceedToJanken) {
       this.addTimer(200, () => {
         if (this.phase !== PHASES.SELECT) return;
-        sfx.chant();
+        sfx.saishowa();
         this.chantJanText.setText('最初は').setVisible(true);
       });
 
-      this.addTimer(650, () => {
+      this.addTimer(1050, () => {
         if (this.phase !== PHASES.SELECT) return;
-        sfx.chant();
+        sfx.guu();
         this.chantKenText.setText('グー').setVisible(true);
         this.isInitialGuuPhase = true;
         // 「最初はグー」のタイミングはパーのみ反応し、他を押しても無反応

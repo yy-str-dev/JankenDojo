@@ -4,7 +4,9 @@
   const DEFAULT_SOUND_FILES = {
     jan: 'assets/se/jan.wav',
     ken: 'assets/se/ken.wav',
-    pon: 'assets/se/pon.wav'
+    pon: 'assets/se/pon.wav',
+    saishowa: 'assets/se/saishowa.wav',
+    guu: 'assets/se/guu.wav'
   };
 
   class SoundFX {
@@ -209,6 +211,10 @@
         this.playTone(1700, 0.06, 'square', 0.1, 0.04);
         this.playTone(900, 0.1, 'sawtooth', 0.09, 0.08);
       });
+    }
+
+    saishowa() {
+      this.playFile('saishowa', 0.8);
     }
   }
 
