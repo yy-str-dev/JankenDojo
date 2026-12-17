@@ -92,6 +92,8 @@
       // 野球選手用カメラ等、敵固有オブジェクト初期化
       this.camerasMap = {};
       this.asariPlacard = null;
+      this.wizardOrbitHand = null;
+      this.wizardOrbitState = null;
       this.isInitialGuuPhase = false;
       this.enemyBehavior.onBattleStart(this);
 
@@ -289,9 +291,69 @@
       }
     }
 
+    clearWizardHandOrbit() {
+      if (this.wizardOrbitHand) {
+        this.tweens.killTweensOf(this.wizardOrbitHand);
+        this.wizardOrbitHand.destroy();
+        this.wizardOrbitHand = null;
+      }
+      if (this.wizardOrbitState && this.wizardOrbitState.popTween) {
+        this.wizardOrbitState.popTween.stop();
+      }
+      this.wizardOrbitState = null;
+    }
+
+    showWizardHandOrbit(hand) {
+      this.clearWizardHandOrbit();
+      const handVisual = VisualFactory.createHandVisual(this, hand, 56);
+      this.wizardOrbitHand = handVisual;
+      this.wizardOrbitState = {
+        angle: Math.PI * 0.25,
+        popScale: 0,
+        popTween: null
+      };
+      this.wizardOrbitState.popTween = this.tweens.add({
+        targets: this.wizardOrbitState,
+        popScale: 1,
+        duration: 220,
+        ease: 'Back.easeOut'
+      });
+      this.updateWizardHandOrbitPosition();
+    }
+
+    updateWizardHandOrbitPosition() {
+      if (!this.wizardOrbitHand || !this.wizardOrbitState || !this.enemyVisual) return;
+      const { angle, popScale } = this.wizardOrbitState;
+      const radiusX = 145;
+      const radiusY = 26;
+      const minScale = 0.52;
+      const maxScale = 0.92;
+
+      const cosA = Math.cos(angle);
+      const sinA = Math.sin(angle);
+      const depthFactor = (sinA + 1) * 0.5; // 0 (back) -> 1 (front)
+      const scale = (minScale + (maxScale - minScale) * depthFactor) * popScale;
+
+      const centerX = this.enemyVisual.x;
+      const centerY = this.enemyVisual.y + 10;
+
+      this.wizardOrbitHand.setPosition(centerX + cosA * radiusX, centerY + sinA * radiusY);
+      this.wizardOrbitHand.setScale(scale);
+      // 敵(depth=10)の後ろを通るときは9、前を通るときは11にして回り込みを表現
+      this.wizardOrbitHand.setDepth(sinA >= 0 ? 11 : 9);
+    }
+
+    update(time, delta) {
+      if (this.wizardOrbitHand && this.wizardOrbitState) {
+        this.wizardOrbitState.angle += (delta / 1000) * 2.6;
+        this.updateWizardHandOrbitPosition();
+      }
+    }
+
     startSelectPhase() {
       this.clearTimers();
       this.clearPlacard();
+      this.clearWizardHandOrbit();
       this.phase = PHASES.SELECT;
       this.isRobotPostChoice = false;
       this.isInitialGuuPhase = false;
@@ -611,6 +673,7 @@
 
       this.enemyBehavior.onBeforePlayerChoiceCommit(this, playerHand, () => {
         this.clearPlacard();
+        this.clearWizardHandOrbit();
         this.handButtons.setVisible(false);
         this.chantJanText.setVisible(false);
         this.chantKenText.setVisible(false);

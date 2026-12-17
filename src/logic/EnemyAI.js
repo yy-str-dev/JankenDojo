@@ -616,7 +616,7 @@
     onSelectPhaseStart(scene) {
       const pool = [HANDS.ROCK, HANDS.SCISSORS, HANDS.PAPER];
       this.announcedHand = pool[Math.floor(Math.random() * pool.length)];
-      scene.showWhisper(`「私は【${HAND_LABELS[this.announcedHand]}】を出すぞ」`);
+      scene.showWizardHandOrbit(this.announcedHand);
     }
 
     onBeforePlayerChoiceCommit(scene, playerHand, callback) {
