@@ -25,6 +25,9 @@
     constructor() {
       this.ctx = null;
       this.muted = false;
+      const saveManager = window.JD.saveManager;
+      this.bgmEnabled = saveManager ? saveManager.isBgmEnabled() : true;
+      this.seEnabled = saveManager ? saveManager.isSeEnabled() : true;
       this.buffers = new Map();
       this.rawBuffers = new Map();
       this.loading = new Map();
@@ -32,11 +35,42 @@
       this.bgmSource = null;
       this.bgmGain = null;
       this.currentBgmKey = null;
+      this.lastBgmParams = null;
       this._bgmRequestId = 0;
       this._unlockBound = false;
 
       this.loadAll(DEFAULT_SOUND_FILES);
       this.loadAll(DEFAULT_BGM_FILES);
+    }
+
+    isBgmEnabled() {
+      return this.bgmEnabled;
+    }
+
+    isSeEnabled() {
+      return this.seEnabled;
+    }
+
+    setBgmEnabled(enabled) {
+      this.bgmEnabled = Boolean(enabled);
+      if (window.JD.saveManager) {
+        window.JD.saveManager.setBgmEnabled(this.bgmEnabled);
+      }
+      if (!this.bgmEnabled) {
+        this.stopBgm(true);
+      } else if (this.lastBgmParams) {
+        const { key, volume, loop } = this.lastBgmParams;
+        this.playBgm(key, volume, loop);
+      }
+      return this.bgmEnabled;
+    }
+
+    setSeEnabled(enabled) {
+      this.seEnabled = Boolean(enabled);
+      if (window.JD.saveManager) {
+        window.JD.saveManager.setSeEnabled(this.seEnabled);
+      }
+      return this.seEnabled;
     }
 
     ensureContext(ignoreMuted = false) {
@@ -140,6 +174,7 @@
      * @returns {boolean} 再生を開始できた場合は true
      */
     playFile(key, volume = 0.8, delay = 0) {
+      if (!this.seEnabled) return false;
       const ctx = this.ensureContext();
       if (!ctx) return false;
 
@@ -175,6 +210,7 @@
     }
 
     playTone(freq, duration, type = 'sine', volume = 0.12, delay = 0) {
+      if (!this.seEnabled) return;
       const ctx = this.ensureContext();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
@@ -315,11 +351,18 @@
         resolvedLoop = typeof volume.loop === 'boolean' ? volume.loop : true;
       }
 
+      this.lastBgmParams = { key, volume: resolvedVolume, loop: resolvedLoop };
+
+      if (!this.bgmEnabled) {
+        this.stopBgm(true);
+        return false;
+      }
+
       if (this.currentBgmKey === key && this.bgmSource) {
         return true;
       }
 
-      this.stopBgm();
+      this.stopBgm(true);
       const requestId = ++this._bgmRequestId;
       this.currentBgmKey = key;
 
@@ -333,7 +376,7 @@
       }
 
       const playDecoded = (decoded) => {
-        if (!decoded || requestId !== this._bgmRequestId || this.muted) return;
+        if (!decoded || requestId !== this._bgmRequestId || this.muted || !this.bgmEnabled) return;
         const activeCtx = this.ensureContext();
         if (!activeCtx) return;
         this._startBgmBuffer(activeCtx, decoded, resolvedVolume, resolvedLoop);
@@ -362,9 +405,12 @@
     /**
      * 再生中のBGMを停止する
      */
-    stopBgm() {
+    stopBgm(preserveLast = false) {
       this._bgmRequestId += 1;
       this.currentBgmKey = null;
+      if (!preserveLast) {
+        this.lastBgmParams = null;
+      }
 
       if (this.bgmSource) {
         try {

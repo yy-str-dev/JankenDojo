@@ -10,6 +10,7 @@
     WinCondition,
     createEnemyBehavior,
     VisualFactory,
+    ConfigModal,
     SpeechBubble,
     RoundIndicator,
     HandButtons,
@@ -66,6 +67,8 @@
         sfx.click();
         this.showHintModal();
       });
+
+      ConfigModal.createGearButton(this, 232, 44, { depth: 35 });
 
       // 右上HUD
       this.roundIndicator = new RoundIndicator(this, this.enemyConfig);

@@ -1,6 +1,6 @@
 (function () {
   window.JD = window.JD || {};
-  const { CONFIG, HANDS, VisualFactory, sfx } = window.JD;
+  const { CONFIG, HANDS, VisualFactory, ConfigModal, sfx } = window.JD;
 
   class TitleScene extends Phaser.Scene {
     constructor() {
@@ -155,6 +155,8 @@
         repeat: -1,
         ease: 'Sine.easeInOut'
       });
+
+      ConfigModal.createGearButton(this, CONFIG.WIDTH - 42, 44, { depth: 15 });
 
       startBtn.on('pointerup', () => {
         sfx.click();

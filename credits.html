@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>クレジット | JankenDojo - じゃんけん道場</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #312e81 0%, #1e1b4b 55%, #0f172a 100%);
+      color: #1e293b;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", "Meiryo", sans-serif;
+      padding: 32px 16px 48px;
+      line-height: 1.7;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 2rem;
+      color: #facc15;
+      text-shadow: 0 3px 0 #1e293b;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: #e2e8f0;
+      font-weight: bold;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 4px solid #1e293b;
+      border-radius: 20px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 1.15rem;
+      font-weight: bold;
+      padding: 12px 20px;
+      border-bottom: 3px solid #1e293b;
+    }
+
+    .card-body {
+      padding: 18px 22px;
+    }
+
+    .credit-list {
+      list-style: none;
+    }
+
+    .credit-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+
+    .credit-list li:last-child {
+      border-bottom: none;
+    }
+
+    .credit-role {
+      font-weight: bold;
+      color: #475569;
+    }
+
+    .credit-name {
+      font-weight: bold;
+      color: #1e293b;
+    }
+
+    .credit-name a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    .credit-name a:hover {
+      text-decoration: underline;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 28px;
+    }
+
+    .close-btn {
+      display: inline-block;
+      background: #475569;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border: 3px solid #1e293b;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #1e293b;
+    }
+
+    .close-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1e293b;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <header class="header">
+      <h1>クレジット</h1>
+      <p>JankenDojo 〜 じゃんけん道場 〜</p>
+    </header>
+
+    <section class="card">
+      <div class="card-title">開発・ライブラリ</div>
+      <div class="card-body">
+        <ul class="credit-list">
+          <li>
+            <span class="credit-role">企画・開発</span>
+            <span class="credit-name">JankenDojo</span>
+          </li>
+          <li>
+            <span class="credit-role">ゲームエンジン</span>
+            <span class="credit-name"><a href="https://phaser.io/" target="_blank" rel="noopener noreferrer">Phaser 3</a></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">サウンド・画像素材</div>
+      <div class="card-body">
+        <ul class="credit-list">
+          <li>
+            <span class="credit-role">BGM</span>
+            <span class="credit-name"><a href="https://bgmer.net/" target="_blank" rel="noopener noreferrer">BGMer</a></span>
+          </li>
+          <li>
+            <span class="credit-role">ファンファーレ・効果音</span>
+            <span class="credit-name"><a href="https://www.nakano-sound.com/" target="_blank" rel="noopener noreferrer">NAKANO SOUND</a></span>
+          </li>
+          <li>
+            <span class="credit-role">効果音</span>
+            <span class="credit-name"><a href="https://soundeffect-lab.info/" target="_blank" rel="noopener noreferrer">効果音ラボ</a></span>
+          </li>
+          <li>
+            <span class="credit-role">ノイズ画像素材</span>
+            <span class="credit-name"><a href="https://www.pakutaso.com/" target="_blank" rel="noopener noreferrer">ぱくたそ</a></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="footer">
+      <button type="button" class="close-btn" onclick="window.close()">このタブを閉じる</button>
+    </div>
+  </main>
+</body>
+
+</html>

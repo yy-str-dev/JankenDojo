@@ -1,6 +1,6 @@
 (function () {
   window.JD = window.JD || {};
-  const { CONFIG, ENEMIES, VisualFactory, saveManager, sfx } = window.JD;
+  const { CONFIG, ENEMIES, VisualFactory, ConfigModal, saveManager, sfx } = window.JD;
 
   class StageSelectScene extends Phaser.Scene {
     constructor() {
@@ -28,7 +28,7 @@
       header.lineBetween(0, 92, CONFIG.WIDTH, 92);
 
       this.add
-        .text(cx - 10, 36, 'STAGE SELECT', {
+        .text(cx, 36, 'STAGE SELECT', {
           fontSize: '28px',
           fontStyle: 'bold',
           color: '#facc15',
@@ -40,7 +40,7 @@
         .setDepth(12);
 
       this.add
-        .text(cx - 10, 68, '挑戦する相手を選べ！', {
+        .text(cx, 68, '挑戦する相手を選べ！', {
           fontSize: '15px',
           fontStyle: 'bold',
           color: '#ffffff',
@@ -68,24 +68,8 @@
         this.scene.start('TitleScene');
       });
 
-      // テスト用：全解放トグル
-      const isDebugUnlock = saveManager.data.unlockAllDebug;
-      const unlockBtn = VisualFactory.createButton(
-        this,
-        CONFIG.WIDTH - 76,
-        46,
-        128,
-        42,
-        isDebugUnlock ? '全解放:ON' : '全解放:OFF',
-        isDebugUnlock ? 0x10b981 : 0x475569,
-        '#ffffff',
-        { fontSize: '15px' }
-      ).setDepth(15);
-      unlockBtn.on('pointerup', () => {
-        sfx.click();
-        saveManager.toggleUnlockAll();
-        this.scene.restart();
-      });
+      // コンフィグボタン（右上）
+      ConfigModal.createGearButton(this, CONFIG.WIDTH - 42, 46, { depth: 15 });
 
       // 3列グリッド配置（15体対応：5行）
       const cols = 3;

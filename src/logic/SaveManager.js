@@ -12,7 +12,9 @@
       return {
         unlockedIndex: 0, // 0 = 最初のステージのみ解放
         clearedIds: [],
-        unlockAllDebug: false
+        unlockAllDebug: false,
+        bgmEnabled: true,
+        seEnabled: true
       };
     }
 
@@ -63,8 +65,31 @@
       return this.data.unlockAllDebug;
     }
 
+    isBgmEnabled() {
+      return this.data.bgmEnabled !== false;
+    }
+
+    isSeEnabled() {
+      return this.data.seEnabled !== false;
+    }
+
+    setBgmEnabled(enabled) {
+      this.data.bgmEnabled = Boolean(enabled);
+      this.save();
+    }
+
+    setSeEnabled(enabled) {
+      this.data.seEnabled = Boolean(enabled);
+      this.save();
+    }
+
     reset() {
-      this.data = this.getDefaultData();
+      const { bgmEnabled, seEnabled } = this.data;
+      this.data = {
+        ...this.getDefaultData(),
+        bgmEnabled: bgmEnabled !== false,
+        seEnabled: seEnabled !== false
+      };
       this.save();
     }
   }
