@@ -24,6 +24,7 @@
       this.load.image('camera', 'assets/images/camera.png');
       this.load.image('stone', 'assets/images/stone.png');
       this.load.image('paper', 'assets/images/paper.png');
+      this.load.image('puits', 'assets/images/puits.png');
     }
 
     create() {

@@ -221,12 +221,16 @@
           ? Math.max(11, Math.round(radius * 0.18))
           : Math.max(14, Math.round(radius * 0.27));
 
-      const icon = scene.add
-        .text(0, -8, emojiMap[hand] || '❓', {
-          fontSize: `${iconFontSize}px`,
-          fontFamily: CONFIG.FONT_FAMILY
-        })
-        .setOrigin(0.5);
+      const icon = hand === HANDS.WELL ?
+        scene.add.image(0, -8, 'puits')
+          .setScale(0.8)
+          .setOrigin(0.5) :
+        scene.add
+          .text(0, -8, emojiMap[hand] || '❓', {
+            fontSize: `${iconFontSize}px`,
+            fontFamily: CONFIG.FONT_FAMILY
+          })
+          .setOrigin(0.5);
 
       const label = scene.add
         .text(0, radius * 0.54, labelMap[hand] || '', {
