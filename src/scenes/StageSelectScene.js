@@ -74,9 +74,9 @@
       // 3列グリッド配置（15体対応：5行）
       const cols = 3;
       const cellW = 166;
-      const cellH = 146;
+      const cellH = 156;
       const startX = cx - cellW;
-      const startY = 176;
+      const startY = 214;
 
       ENEMIES.forEach((enemy, index) => {
         const col = index % cols;
@@ -228,26 +228,9 @@
 
           card.add([qText, unknownName]);
         }
-        sfx.playBgm("stage_select", 0.1);
       });
 
-      // セーブデータリセット
-      const resetBtn = VisualFactory.createButton(
-        this,
-        cx,
-        CONFIG.HEIGHT - 46,
-        200,
-        44,
-        '進行リセット',
-        0xef4444,
-        '#ffffff',
-        { fontSize: '18px' }
-      ).setDepth(10);
-      resetBtn.on('pointerup', () => {
-        sfx.click();
-        saveManager.reset();
-        this.scene.restart();
-      });
+      sfx.playBgm("stage_select", 0.1);
     }
   }
 
