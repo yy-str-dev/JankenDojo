@@ -537,7 +537,7 @@
 
     getReactionDialogue(result) {
       if (result === RESULTS.WIN) return 'あら〜！やられちゃったわ！';
-      if (result === RESULTS.LOSE) return 'うふふ！プラカードに引っかかったわね！';
+      if (result === RESULTS.LOSE) return 'うふふ！\nプラカードに引っかかったわね！';
       return 'あらあら、おんなじ手になっちゃった！';
     }
   }
@@ -633,8 +633,8 @@
 
     getReactionDialogue(result) {
       if (result === RESULTS.WIN) return 'ぬうっ…！わしの魔法が見破られたか！';
-      if (result === RESULTS.LOSE) return 'フォッフォッフォ！幻惑魔法にかかったのう！';
-      return 'ふむ、引き分けか。次はもっと難しい魔法じゃ！';
+      if (result === RESULTS.LOSE) return 'フォッフォッフォ！\n幻惑魔法にかかったのう！';
+      return 'ふむ、引き分けか。\n次はもっと難しい魔法じゃ！';
     }
   }
 
