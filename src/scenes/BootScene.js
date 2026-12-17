@@ -1,5 +1,6 @@
 (function () {
   window.JD = window.JD || {};
+  const CONFIG = JD.CONFIG;
 
   class BootScene extends Phaser.Scene {
     constructor() {
@@ -25,6 +26,29 @@
       this.load.image('stone', 'assets/images/stone.png');
       this.load.image('paper', 'assets/images/paper.png');
       this.load.image('puits', 'assets/images/puits.png');
+
+      const HANDS = ["✊", "✌", "✋"];
+      let count = 0;
+      let preTime = new Date().getTime();
+      const text = this.add.text(CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2, "読み込み中...", {
+        color: "#1e293b",
+        fontStyle: 'bold',
+        fontSize: `42px`,
+        fontFamily: CONFIG.FONT_FAMILY
+      }).setOrigin(0.5);
+      const handText = this.add.text(CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2 - 150, "✊", {
+        fontSize: `72px`,
+        fontFamily: CONFIG.FONT_FAMILY
+      }).setOrigin(0.5);
+      this.load.on("progress", (value) => {
+        const now = new Date().getTime();
+        text.setText(`読み込み中...${Math.floor(value * 100)}%`);
+        if (now - preTime >= 1000) {
+          count++;
+          preTime = now;
+        }
+        handText.setText(HANDS[count % HANDS.length]);
+      });
     }
 
     create() {
