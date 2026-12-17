@@ -866,6 +866,7 @@
           this.input.once("pointerup", (pointer) => {
             if (this.phase === PHASES.SHOWDOWN) {
               tapText.destroy();
+              sfx.click();
               this.startReactionPhase(finalResult);
             }
           });
