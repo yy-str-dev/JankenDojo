@@ -65,15 +65,16 @@
       padding: 18px 22px;
     }
 
-    .card-body p + p {
+    .card-body p+p {
       margin-top: 10px;
     }
 
-    ul, ol {
+    ul,
+    ol {
       padding-left: 1.4em;
     }
 
-    li + li {
+    li+li {
       margin-top: 8px;
     }
 
@@ -108,6 +109,21 @@
       transform: translateY(2px);
       box-shadow: 0 2px 0 #1e293b;
     }
+
+    #screen_guide {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #screen_guide img {
+      margin-right: 16px;
+      height: 500px;
+    }
+
+    #screen_guide ol {
+      width: 100%;
+    }
   </style>
 </head>
 
@@ -138,6 +154,30 @@
     </section>
 
     <section class="card">
+      <div class="card-title">バトル画面の見方</div>
+      <div class="card-body">
+        <div id="screen_guide">
+          <img src="static/guide.png">
+          <ol>
+            <li><strong>手ボタン</strong>：自分が出す手を選択します。</li>
+            <li><strong>制限時間ゲージ</strong>：手を選択できる制限時間です。</li>
+            <li><strong>戻るボタン</strong>：ステージ選択画面に戻ります。</li>
+            <li><strong>ヒントボタン</strong>：ヒントを表示します。</li>
+            <li><strong>設定ボタン</strong>：設定画面を表示します。音量の調整などができます。</li>
+            <li><strong>勝敗条件</strong>：勝利条件と各ラウンドの勝敗です。
+              <ul style="list-style: none; padding-left: 0;">
+                <li>○(白色)：これからのラウンドです。</li>
+                <li>★(黄色)：プレイヤーが勝ったラウンドです。</li>
+                <li>×(赤色)：敵が勝ったラウンドです。</li>
+                <li>●(灰色)：あいこのラウンドです。</li>
+              </ul>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class=" card">
       <div class="card-title">攻略のコツ</div>
       <div class="card-body">
         <ul>
@@ -145,9 +185,6 @@
           <li><strong>敵のセリフや動きを観察する</strong>：口上や掛け声中のつぶやき、リアクションに攻略のヒントが隠されています。</li>
           <li><strong>ヒントを活用する</strong>：バトル画面左上の「ヒント」ボタンから、その敵の攻略ヒントを確認できます。</li>
         </ul>
-        <div class="tip">
-          右上の歯車ボタン（コンフィグ）から、いつでも BGM・SE のオン／オフを切り替えられます。
-        </div>
       </div>
     </section>
 
