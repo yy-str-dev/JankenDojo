@@ -27,9 +27,8 @@
       this.load.image('paper', 'assets/images/paper.png');
       this.load.image('puits', 'assets/images/puits.png');
 
-      const HANDS = ["✊", "✌", "✋"];
+      const HANDS = ["✊", "✌️", "✋"];
       let count = 0;
-      let preTime = new Date().getTime();
       const text = this.add.text(CONFIG.WIDTH / 2, CONFIG.HEIGHT / 2, "読み込み中...", {
         color: "#1e293b",
         fontStyle: 'bold',
@@ -43,11 +42,14 @@
       this.load.on("progress", (value) => {
         const now = new Date().getTime();
         text.setText(`読み込み中...${Math.floor(value * 100)}%`);
-        if (now - preTime >= 1000) {
+      });
+      this.time.addEvent({
+        delay: 500,
+        loop: true,
+        callback: () => {
           count++;
-          preTime = now;
+          handText.setText(HANDS[count % HANDS.length]);
         }
-        handText.setText(HANDS[count % HANDS.length]);
       });
     }
 
