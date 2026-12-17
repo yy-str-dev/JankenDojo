@@ -99,7 +99,7 @@
       targetCount: 3,
       objectiveText: '3回勝て！',
       introDialogue: "J'utilise aussi des puits.",
-      hintText: '井戸はグーとチョキを落とすが、パーには蓋をされる！',
+      hintText: '井戸はグーとチョキを落とすが、\nパーには蓋をされる！',
       accentColor: 0x2563eb
     },
     {
@@ -148,7 +148,7 @@
     },
     {
       id: 'wizard',
-      name: '魔法使い',
+      name: '魔女',
       totalRounds: 5,
       winType: WIN_TYPES.WIN_COUNT,
       targetCount: 3,

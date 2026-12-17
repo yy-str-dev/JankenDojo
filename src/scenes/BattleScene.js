@@ -291,6 +291,17 @@
       }
     }
 
+    showBaseballCameras() {
+      if (this.camerasMap) {
+        if (this.camerasMap.left) {
+          this.camerasMap.left.setVisible(true);
+        }
+        if (this.camerasMap.right) {
+          this.camerasMap.right.setVisible(true);
+        }
+      }
+    }
+
     clearWizardHandOrbit() {
       if (this.wizardOrbitHand) {
         this.tweens.killTweensOf(this.wizardOrbitHand);
@@ -657,6 +668,17 @@
     // ------------------------------------------------------------------
     // 手決定 → 4. 勝負フェーズ
     // ------------------------------------------------------------------
+    hideBaseballCameras() {
+      if (this.camerasMap) {
+        if (this.camerasMap.left) {
+          this.camerasMap.left.setVisible(false);
+        }
+        if (this.camerasMap.right) {
+          this.camerasMap.right.setVisible(false);
+        }
+      }
+    }
+
     handlePlayerChoice(playerHand) {
       if (this.phase === PHASES.SHOWDOWN && this.isRobotPostChoice) {
         this.onRobotPostHandSelected(playerHand);
@@ -673,6 +695,7 @@
 
       this.enemyBehavior.onBeforePlayerChoiceCommit(this, playerHand, () => {
         this.clearPlacard();
+        this.hideBaseballCameras();
         this.clearWizardHandOrbit();
         this.handButtons.setVisible(false);
         this.chantJanText.setVisible(false);
@@ -851,6 +874,8 @@
     // 5. 敵リアクションフェーズ
     // ------------------------------------------------------------------
     startReactionPhase(finalResult) {
+      this.showBaseballCameras();
+
       this.phase = PHASES.REACTION;
       this.lastRoundResult = finalResult;
       this.showdownContainer.setVisible(false);
