@@ -429,15 +429,18 @@
           this.handButtons.shufflePositions(() => {
             this.addTimer(250, onProceedToJanken);
           });
+          sfx.magicMove();
         });
       } else if (wins === 1) {
         sayAndDo('これでどうじゃ？', () => {
           this.handButtons.setMysteryMode(true);
           this.addTimer(400, onProceedToJanken);
+          sfx.magicBlind();
         });
       } else {
         sayAndDo('こうなったら最終魔法じゃ！', () => {
           this.handButtons.setMysteryMode(true);
+          sfx.magicBlind();
           this.addTimer(350, () => {
             if (this.phase !== PHASES.SELECT) return;
             const doShuffle = (remaining) => {
@@ -450,6 +453,7 @@
                   this.addTimer(250, onProceedToJanken);
                 }
               });
+              sfx.magicMove();
             };
             doShuffle(3);
           });
@@ -1086,6 +1090,7 @@
               this.activeTimers.push(noiseTimer);
               noiseImg.once('destroy', () => noiseTimer.remove(false));
               noiseImages.push(noiseImg);
+              sfx.noise();
             }
 
             this.addTimer(3000, () => {
@@ -1301,6 +1306,9 @@
       if (isWin) {
         VisualFactory.createBurstParticles(this, cx, py + 47);
         sfx.stageClear();
+      }
+      else {
+        sfx.stageFail();
       }
     }
 

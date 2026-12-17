@@ -7,7 +7,11 @@
     pon: 'assets/se/pon.wav',
     saishowa: 'assets/se/saishowa.wav',
     guu: 'assets/se/guu.wav',
-    stageClear: 'assets/se/win.mp3'
+    stageClear: 'assets/se/win.mp3',
+    stageFail: 'assets/se/lose.mp3',
+    noise: 'assets/se/noise.wav',
+    magicMove: 'assets/se/magic_move.mp3',
+    magicBlind: 'assets/se/magic_blind.mp3'
   };
 
   // BGMファイルを追加する場合はここに key: 'assets/bgm/xxx.mp3' の形式で登録できます
@@ -250,8 +254,28 @@
       this.playFile('saishowa', 0.8);
     }
 
+    guu() {
+      this.playFile('guu', 0.8);
+    }
+
     stageClear() {
-      this.playFile('stageClear', 0.3);
+      this.playFile('stageClear', 0.1);
+    }
+
+    stageFail() {
+      this.playFile('stageFail', 0.3);
+    }
+
+    noise() {
+      this.playFile('noise', 0.5);
+    }
+
+    magicMove() {
+      this.playFile('magicMove', 0.3);
+    }
+
+    magicBlind() {
+      this.playFile('magicBlind', 0.3);
     }
 
     _startBgmBuffer(ctx, buffer, volume, loop) {
