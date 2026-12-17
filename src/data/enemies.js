@@ -99,7 +99,7 @@
       targetCount: 3,
       objectiveText: '3回勝て！',
       introDialogue: "J'utilise aussi des puits.",
-      hintText: '井戸はグーとチョキを落とすが、\nパーには蓋をされる！',
+      hintText: 'le puitsはグーとチョキを落とすが、\nパーには蓋をされる！',
       accentColor: 0x2563eb
     },
     {
