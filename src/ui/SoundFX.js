@@ -38,7 +38,9 @@
       this.lastBgmParams = null;
       this._bgmRequestId = 0;
       this._unlockBound = false;
+      this._isPageInactive = typeof document !== 'undefined' && document.hidden;
 
+      this._bindVisibilityHandlers();
       this.loadAll(DEFAULT_SOUND_FILES);
       this.loadAll(DEFAULT_BGM_FILES);
     }
@@ -81,17 +83,66 @@
           this.ctx = new AudioCtx();
         }
       }
+      if (this.ctx) {
+        if (this._isPageInactive) {
+          if (this.ctx.state === 'running') {
+            this.ctx.suspend().catch(() => { });
+          }
+        } else if (this.ctx.state === 'suspended' && !this.muted) {
+          this.ctx.resume().catch(() => { });
+          this._bindUnlockOnGesture();
+        }
+      }
+      return this.ctx;
+    }
+
+    _bindVisibilityHandlers() {
+      if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+      const handleInactive = () => {
+        this._pauseForInactive();
+      };
+
+      const handleActive = () => {
+        if (!document.hidden) {
+          this._resumeFromInactive();
+        }
+      };
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          handleInactive();
+        } else {
+          handleActive();
+        }
+      });
+
+      window.addEventListener('blur', handleInactive);
+      window.addEventListener('focus', handleActive);
+      window.addEventListener('pagehide', handleInactive);
+      window.addEventListener('pageshow', handleActive);
+    }
+
+    _pauseForInactive() {
+      this._isPageInactive = true;
+      if (this.ctx && this.ctx.state === 'running') {
+        this.ctx.suspend().catch(() => { });
+      }
+    }
+
+    _resumeFromInactive() {
+      this._isPageInactive = false;
       if (this.ctx && this.ctx.state === 'suspended' && !this.muted) {
         this.ctx.resume().catch(() => { });
         this._bindUnlockOnGesture();
       }
-      return this.ctx;
     }
 
     _bindUnlockOnGesture() {
       if (this._unlockBound) return;
       this._unlockBound = true;
       const unlock = () => {
+        if (this._isPageInactive) return;
         if (this.ctx && this.ctx.state === 'suspended' && !this.muted) {
           this.ctx.resume().catch(() => { });
         }
